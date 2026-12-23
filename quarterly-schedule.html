@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Quarterly Schedule — Domain Head Housekeeping</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['"Plus Jakarta Sans"', '"Inter"', 'system-ui', 'sans-serif'] },
+          colors: {
+            brand: { DEFAULT: '#6B0A28', mid: '#7A0E30', deep: '#4A051A', hover: '#570720', soft: '#FDF2F5', tint: '#FCE7ED', border: '#EFE7EA', roseborder: '#F2C9D6' },
+            ink: '#18181B',
+            muted: '#64748B',
+          },
+          boxShadow: {
+            card: '0 1px 3px rgba(24, 24, 27, 0.04), 0 1px 2px rgba(24, 24, 27, 0.02)',
+            hero: '0 14px 32px -10px rgba(74, 5, 26, 0.42)',
+            modal: '0 25px 65px -12px rgba(24, 24, 27, 0.28)',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { width: 100%; max-width: 100%; overflow-x: hidden; scroll-behavior: smooth; -webkit-tap-highlight-color: transparent; }
+    body { background-color: #FAF9FA; color: #18181B; font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif; }
+    .flex > *, .grid > * { min-width: 0; }
+    .hero-gradient { background: linear-gradient(135deg, #7A0E30 0%, #6B0A28 52%, #4A051A 100%); }
+    .glass-bar { background: rgba(255, 255, 255, 0.88); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+    @keyframes popIn { 0% { transform: scale(0.90); opacity: 0.5; } 60% { transform: scale(1.04); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
+    .animate-pop { animation: popIn 0.28s cubic-bezier(0.34, 1.56, 0.64, 1); }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased pb-12">
+
+  <header class="sticky top-0 z-40 glass-bar border-b border-brand-border">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 shrink-0">
+        <button id="menuToggleBtn" onclick="toggleNavMenu(event)" class="w-9 h-9 rounded-xl bg-brand text-white flex items-center justify-center shadow-sm hover:scale-105 active:scale-95 transition-all duration-200" aria-label="Open navigation menu" aria-expanded="false">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="4" y1="6" x2="20" y2="6" />
+            <line x1="4" y1="12" x2="20" y2="12" />
+            <line x1="4" y1="18" x2="20" y2="18" />
+          </svg>
+        </button>
+        <a href="index.html" class="leading-tight group">
+          <span class="text-base sm:text-lg font-extrabold tracking-tight text-ink group-hover:text-brand transition-colors block">Domain Head</span>
+          <span class="text-[10px] font-semibold text-muted uppercase tracking-wider hidden sm:block">Quarterly Schedule</span>
+        </a>
+      </div>
+
+      <div class="flex items-center gap-2.5">
+        <a href="index.html" class="h-9 px-3.5 rounded-xl bg-white border border-brand-border hover:bg-brand-soft text-xs font-bold text-ink hover:text-brand flex items-center gap-1.5 transition-all">
+          <span>← Domain Head</span>
+        </a>
+        <div class="w-10 h-10 rounded-full bg-brand text-white text-xs font-extrabold tracking-wider flex items-center justify-center shadow-sm">DH</div>
+      </div>
+    </div>
+  </header>
+
+  <div id="navMenuDropdown" class="hidden fixed inset-0 top-16 z-50 bg-[#FAF9FA]/95 backdrop-blur-md overflow-y-auto animate-pop">
+    <div class="max-w-3xl mx-auto px-4 sm:px-6 py-6 sm:py-10 space-y-5">
+      <div class="flex items-center justify-between border-b border-brand-border pb-4">
+        <div>
+          <p class="text-xs font-extrabold text-brand uppercase tracking-wider">Operations Menu</p>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-ink mt-0.5">Housekeeping Schedules &amp; Areas</h2>
+          <p class="text-xs text-muted mt-0.5">41 Staff · 12 Campus Areas</p>
+        </div>
+        <button onclick="closeNavMenu()" class="w-10 h-10 rounded-full bg-white border border-brand-border hover:bg-brand-soft text-ink hover:text-brand flex items-center justify-center shadow-card transition-all" aria-label="Close menu">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+      <nav class="grid grid-cols-1 gap-3" aria-label="Operations pages">
+        <a href="campus-areas.html" class="flex items-center justify-between p-4 sm:p-5 rounded-2xl bg-white border border-brand-border hover:border-brand hover:bg-brand-soft/60 shadow-card transition-all group">
+          <div>
+            <span class="text-base font-extrabold text-ink group-hover:text-brand transition-colors block">Campus Areas</span>
+            <span class="text-xs text-muted mt-0.5 block">12 Designated Areas · 4 Facility Tiers</span>
+          </div>
+          <span class="w-9 h-9 rounded-full bg-brand-soft text-brand flex items-center justify-center font-bold group-hover:bg-brand group-hover:text-white transition-all">›</span>
+        </a>
+        <a href="restroom-cycles.html" class="flex items-center justify-between p-4 sm:p-5 rounded-2xl bg-white border border-brand-border hover:border-brand hover:bg-brand-soft/60 shadow-card transition-all group">
+          <div>
+            <span class="text-base font-extrabold text-ink group-hover:text-brand transition-colors block">Restroom Cycles</span>
+            <span class="text-xs text-muted mt-0.5 block">10 Non-Hostel Areas (4× Daily) · Hostels (1× Daily)</span>
+          </div>
+          <span class="w-9 h-9 rounded-full bg-brand-soft text-brand flex items-center justify-center font-bold group-hover:bg-brand group-hover:text-white transition-all">›</span>
+        </a>
+        <a href="daily-routine.html" class="flex items-center justify-between p-4 sm:p-5 rounded-2xl bg-white border border-brand-border hover:border-brand hover:bg-brand-soft/60 shadow-card transition-all group">
+          <div>
+            <span class="text-base font-extrabold text-ink group-hover:text-brand transition-colors block">Daily Routine Timelines</span>
+            <span class="text-xs text-muted mt-0.5 block">Academic &amp; General (8) · Hostels — Boys &amp; Girls (4)</span>
+          </div>
+          <span class="w-9 h-9 rounded-full bg-brand-soft text-brand flex items-center justify-center font-bold group-hover:bg-brand group-hover:text-white transition-all">›</span>
+        </a>
+        <a href="weekly-schedule.html" class="flex items-center justify-between p-4 sm:p-5 rounded-2xl bg-white border border-brand-border hover:border-brand hover:bg-brand-soft/60 shadow-card transition-all group">
+          <div>
+            <span class="text-base font-extrabold text-ink group-hover:text-brand transition-colors block">Weekly Schedule</span>
+            <span class="text-xs text-muted mt-0.5 block">Mon–Sat (6-Day) · Hostels 7 Days/Week</span>
+          </div>
+          <span class="w-9 h-9 rounded-full bg-brand-soft text-brand flex items-center justify-center font-bold group-hover:bg-brand group-hover:text-white transition-all">›</span>
+        </a>
+        <a href="quarterly-schedule.html" class="flex items-center justify-between p-4 sm:p-5 rounded-2xl bg-brand-soft border-2 border-brand shadow-card transition-all">
+          <div>
+            <span class="text-base font-extrabold text-brand block">Quarterly Schedule</span>
+            <span class="text-xs text-muted mt-0.5 block">Non-Permanent 90-Day Area Rotation</span>
+          </div>
+          <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-brand text-white">Active</span>
+        </a>
+      </nav>
+    </div>
+  </div>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-6 space-y-6">
+    <!-- Hero -->
+    <section class="hero-gradient rounded-2xl p-6 text-white shadow-hero flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div>
+        <span class="px-2.5 py-1 rounded-full bg-white/15 text-pink-100 text-[11px] font-bold">Non-Permanent 90-Day Cycle</span>
+        <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight mt-2">Quarterly Area Rotation</h1>
+        <p class="text-xs sm:text-sm text-white/80 mt-1">Non-permanent 90-day area rotation across all 12 campus areas to prevent operational fatigue</p>
+      </div>
+      <div class="bg-white/10 rounded-2xl px-4 py-3 border border-white/15 shrink-0">
+        <p class="text-[11px] text-white/75 font-semibold">Cycle Progress</p>
+        <p id="heroDayBadge" class="text-sm font-extrabold tabular-nums">Day 34 / 90</p>
+      </div>
+    </section>
+
+    <!-- Quarterly Rotation Control Card -->
+    <section class="bg-white rounded-2xl border border-brand-border shadow-card p-5 sm:p-6 space-y-4">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <h2 class="text-base sm:text-lg font-extrabold text-ink">90-Day Rotation Tracker</h2>
+          <p class="text-xs text-muted mt-0.5">Adjust cycle start date or record a new rotation immediately</p>
+        </div>
+        <span id="rotationDayBadge" class="px-2.5 py-1 rounded-full text-xs font-bold bg-brand-soft text-brand border border-brand-roseborder tabular-nums">Day 34 / 90</span>
+      </div>
+
+      <div>
+        <div class="w-full h-3 rounded-full bg-slate-100 overflow-hidden">
+          <div id="rotationProgressBar" class="h-full rounded-full hero-gradient transition-all duration-700" style="width:38%"></div>
+        </div>
+        <div class="mt-2.5 flex items-center justify-between text-xs text-muted">
+          <span>Start: <strong id="rotationStartLabel" class="text-ink">19-11-2026</strong></span>
+          <span>Next Due: <strong id="rotationDueLabel" class="text-brand">17-02-2027</strong></span>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2.5 pt-1">
+        <label class="text-xs font-semibold text-muted">Cycle Start:</label>
+        <input type="date" id="rotationStartInput" onchange="updateRotationStart(this.value)" class="h-9 px-2.5 rounded-lg border border-brand-border text-xs font-semibold text-ink bg-white" />
+        <button onclick="recordRotationNow()" class="ml-auto h-9 px-4 rounded-xl bg-brand hover:bg-brand-hover text-white text-xs font-bold active:scale-95 transition-all">
+          Record Rotation
+        </button>
+      </div>
+
+      <p id="rotationLogText" class="text-xs text-muted bg-[#FAF7F8] rounded-xl px-3.5 py-2.5 border border-slate-100"></p>
+    </section>
+
+    <!-- 12 Campus Areas Included in Quarterly Rotation -->
+    <section class="bg-white rounded-2xl border border-brand-border shadow-card p-5 sm:p-6 space-y-4">
+      <div>
+        <h2 class="text-base font-extrabold text-ink">12 Areas Under 90-Day Rotation</h2>
+        <p class="text-xs text-muted mt-0.5">Staff rotate across zones every 90 days while preserving 6-day (Academic/Admin/Other) and 7-day (Hostel) duty rules</p>
+      </div>
+      <div id="rotationAreasGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
+    </section>
+  </main>
+
+  <script>
+    const STORAGE_KEY = 'dh_housekeeping_v2';
+    const FACILITY_TIERS = [
+      { id: 'Academic', label: 'Academic Blocks', daysLabel: 'Mon–Sat · Sunday Off', areas: ['VB Block', 'Automobile Block', 'Bill Gates Block', 'Civil Block', 'Abdul Kalam Block', 'Anna Block'] },
+      { id: 'Admin', label: 'Administrative Offices', daysLabel: 'Mon–Sat · Sunday Off', areas: ['Old Admin (CEO Office)', 'New Admin (Principal Office)'] },
+      { id: 'Hostel', label: 'Residential Facilities', daysLabel: '7 Days/Wk · No Sunday Off', areas: ['Boys Hostel', 'Girls Hostel'] },
+      { id: 'Other', label: 'Other Campus Facilities', daysLabel: 'Mon–Sat · Sunday Off', areas: ['Health Center', 'Temple'] },
+    ];
+    function formatDDMMYYYY(isoDate) { const [y, m, d] = isoDate.split('-'); return `${d}-${m}-${y}`; }
+
+    let state = { date: '2026-12-22', rotationStart: '2026-11-19', rotationLog: 'Last evaluated & rotated on 19-11-2026 (90-day cycle)' };
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const p = JSON.parse(raw);
+        if (p) {
+          if (p.date) state.date = p.date;
+          if (p.rotationStart) state.rotationStart = p.rotationStart;
+          if (p.rotationLog) state.rotationLog = p.rotationLog;
+        }
+      }
+    } catch (e) {}
+
+    function saveRotation() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const p = JSON.parse(raw);
+          p.rotationStart = state.rotationStart;
+          p.rotationLog = state.rotationLog;
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(p));
+        }
+      } catch (e) {}
+    }
+
+    function updateRotationStart(val) {
+      if (!val) return;
+      state.rotationStart = val;
+      saveRotation();
+      render();
+    }
+
+    function recordRotationNow() {
+      state.rotationStart = state.date;
+      state.rotationLog = `Last evaluated & rotated on ${formatDDMMYYYY(state.date)} (90-day cycle reset)`;
+      saveRotation();
+      render();
+    }
+
+    function render() {
+      const [y, m, d] = state.date.split('-').map(Number);
+      const curDt = new Date(y, m - 1, d);
+      const [ry, rm, rd] = state.rotationStart.split('-').map(Number);
+      const rStart = new Date(ry, rm - 1, rd);
+      const diffDays = Math.max(1, Math.min(90, Math.floor((curDt - rStart) / 86400000) + 1));
+      const due = new Date(rStart); due.setDate(rStart.getDate() + 90);
+      const dueIso = `${due.getFullYear()}-${String(due.getMonth() + 1).padStart(2, '0')}-${String(due.getDate()).padStart(2, '0')}`;
+
+      document.getElementById('heroDayBadge').textContent = `Day ${diffDays} / 90`;
+      document.getElementById('rotationDayBadge').textContent = `Day ${diffDays} / 90`;
+      document.getElementById('rotationProgressBar').style.width = `${Math.round((diffDays / 90) * 100)}%`;
+      document.getElementById('rotationStartLabel').textContent = formatDDMMYYYY(state.rotationStart);
+      document.getElementById('rotationDueLabel').textContent = formatDDMMYYYY(dueIso);
+      document.getElementById('rotationStartInput').value = state.rotationStart;
+      document.getElementById('rotationLogText').textContent = state.rotationLog;
+
+      document.getElementById('rotationAreasGrid').innerHTML = FACILITY_TIERS.map(t => `
+        <div class="rounded-xl border border-brand-border bg-[#FAF7F8] p-3.5 space-y-2">
+          <div>
+            <p class="text-xs font-extrabold text-ink">${t.label}</p>
+            <p class="text-[10px] font-semibold ${t.id === 'Hostel' ? 'text-indigo-700' : 'text-muted'}">${t.daysLabel}</p>
+          </div>
+          <ul class="space-y-1 text-xs text-slate-700">
+            ${t.areas.map(a => `<li class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-brand shrink-0"></span><span>${a}</span></li>`).join('')}
+          </ul>
+        </div>
+      `).join('');
+    }
+
+    function toggleNavMenu(e) {
+      e.stopPropagation();
+      const dd = document.getElementById('navMenuDropdown');
+      const btn = document.getElementById('menuToggleBtn');
+      const isOpen = !dd.classList.toggle('hidden');
+      btn.setAttribute('aria-expanded', String(isOpen));
+      btn.className = isOpen
+        ? 'w-9 h-9 rounded-xl bg-brand-tint text-brand ring-2 ring-brand flex items-center justify-center shadow-md hover:scale-105 active:scale-95 transition-all duration-200'
+        : 'w-9 h-9 rounded-xl bg-brand text-white flex items-center justify-center shadow-sm hover:scale-105 active:scale-95 transition-all duration-200';
+    }
+    function closeNavMenu() {
+      const dd = document.getElementById('navMenuDropdown');
+      const btn = document.getElementById('menuToggleBtn');
+      if (dd && !dd.classList.contains('hidden')) {
+        dd.classList.add('hidden');
+        btn.setAttribute('aria-expanded', 'false');
+        btn.className = 'w-9 h-9 rounded-xl bg-brand text-white flex items-center justify-center shadow-sm hover:scale-105 active:scale-95 transition-all duration-200';
+      }
+    }
+    document.addEventListener('click', e => {
+      const dd = document.getElementById('navMenuDropdown');
+      const btn = document.getElementById('menuToggleBtn');
+      if (dd && btn && !dd.contains(e.target) && !btn.contains(e.target)) closeNavMenu();
+    });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeNavMenu(); });
+
+    render();
+  </script>
+</body>
+</html>

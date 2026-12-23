@@ -1,0 +1,2559 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Domain Head — Housekeeping Operations</title>
+  <!-- Google Fonts: Plus Jakarta Sans & Inter fallback -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', '"Inter"', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              DEFAULT: '#6B0A28',
+              mid: '#7A0E30',
+              deep: '#4A051A',
+              hover: '#570720',
+              soft: '#FDF2F5',
+              tint: '#FCE7ED',
+              border: '#EFE7EA',
+              roseborder: '#F2C9D6',
+            },
+            ink: '#18181B',
+            muted: '#64748B',
+          },
+          boxShadow: {
+            card: '0 1px 3px rgba(24, 24, 27, 0.04), 0 1px 2px rgba(24, 24, 27, 0.02)',
+            'card-hover': '0 12px 28px -8px rgba(107, 10, 40, 0.10), 0 4px 10px -4px rgba(24, 24, 27, 0.04)',
+            hero: '0 14px 32px -10px rgba(74, 5, 26, 0.42)',
+            modal: '0 25px 65px -12px rgba(24, 24, 27, 0.28)',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Global smooth scrolling & crisp rendering */
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+    html, body {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
+      scroll-behavior: smooth;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      background-color: #FAF9FA;
+      color: #18181B;
+      font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+    }
+    /* Ensure flex/grid children never force horizontal overflow */
+    .flex > *, .grid > * {
+      min-width: 0;
+    }
+
+    /* Sleek thin scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #D4C8CD; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #B09DA5; }
+
+    /* Hero maroon gradient */
+    .hero-gradient {
+      background: linear-gradient(135deg, #7A0E30 0%, #6B0A28 52%, #4A051A 100%);
+    }
+
+    /* Frosted glass navbars */
+    .glass-bar {
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+
+    /* Animated SVG progress ring */
+    .ring-circle {
+      transition: stroke-dashoffset 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+      transform: rotate(-90deg);
+      transform-origin: 50% 50%;
+    }
+
+    /* Staggered fade-up reveal */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-up {
+      opacity: 0;
+      animation: fadeUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .delay-1 { animation-delay: 0.04s; }
+    .delay-2 { animation-delay: 0.10s; }
+    .delay-3 { animation-delay: 0.16s; }
+    .delay-4 { animation-delay: 0.22s; }
+
+    /* Pulse animations */
+    @keyframes softPulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(1.32); }
+    }
+    .dot-pulse { animation: softPulse 1.8s ease-in-out infinite; }
+
+    @keyframes kpiBump {
+      0% { transform: scale(1); }
+      40% { transform: scale(1.07); }
+      100% { transform: scale(1); }
+    }
+    .kpi-bump { animation: kpiBump 0.36s cubic-bezier(0.22, 1, 0.36, 1); }
+
+    @keyframes popIn {
+      0% { transform: scale(0.90); opacity: 0.5; }
+      60% { transform: scale(1.04); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop { animation: popIn 0.28s cubic-bezier(0.34, 1.56, 0.64, 1); }
+
+    /* Modal / Bottom Sheet transitions */
+    .modal-backdrop {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.24s ease;
+    }
+    .modal-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .modal-panel {
+      transform: translateY(100%);
+      transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease;
+    }
+    .modal-backdrop.open .modal-panel {
+      transform: translateY(0);
+    }
+    @media (min-width: 768px) {
+      .modal-panel {
+        transform: scale(0.95) translateY(12px);
+        opacity: 0;
+      }
+      .modal-backdrop.open .modal-panel {
+        transform: scale(1) translateY(0);
+        opacity: 1;
+      }
+    }
+
+    /* Custom styled select arrow */
+    .status-select {
+      appearance: none;
+      -webkit-appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 0.6rem center;
+      padding-right: 1.85rem !important;
+    }
+
+    /* Hide scrollbar for horizontal chip rows */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Safe area bottom padding for mobile dock */
+    .pb-safe { padding-bottom: max(0.6rem, env(safe-area-inset-bottom)); }
+
+    /* Print styling */
+    @media print {
+      header, nav, #scrollTopBtn, #toastContainer, .no-print { display: none !important; }
+      body { background: #fff !important; padding: 0 !important; }
+      section { break-inside: avoid; box-shadow: none !important; border-color: #ddd !important; }
+    }
+
+    /* Reduced motion respect */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased pb-12">
+
+  <!-- ==================== STICKY FROSTED TOP NAVBAR ==================== -->
+  <header id="topHeader" class="sticky top-0 z-40 glass-bar border-b border-brand-border transition-shadow duration-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <!-- Left: 3-Line Menu Bar + Domain Head Title -->
+      <div class="flex items-center gap-2.5 shrink-0">
+        <button id="menuToggleBtn" onclick="toggleNavMenu(event)" class="w-9 h-9 rounded-xl bg-brand text-white flex items-center justify-center shadow-sm hover:scale-105 active:scale-95 transition-all duration-200" aria-label="Open navigation menu" aria-expanded="false">
+          <svg id="menuIconSvg" class="w-5 h-5 transition-colors duration-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="4" y1="6" x2="20" y2="6" />
+            <line x1="4" y1="12" x2="20" y2="12" />
+            <line x1="4" y1="18" x2="20" y2="18" />
+          </svg>
+        </button>
+        <a href="#top" class="leading-tight group">
+          <span class="text-base sm:text-lg font-extrabold tracking-tight text-ink group-hover:text-brand transition-colors block">Domain Head</span>
+        </a>
+      </div>
+
+      <!-- Center (Desktop only): Daily Roster, Unassigned & Manage Staff -->
+      <nav class="hidden md:flex items-center bg-[#F4EFF1] p-1 rounded-full border border-brand-border gap-0.5" aria-label="Section navigation">
+        <button id="topRosterBtn" onclick="navigateTo('overview'); setRosterViewMode('roster'); scrollToSection('rosterSection')" class="px-4 py-1.5 rounded-full text-sm font-semibold transition-all duration-200 bg-white text-brand shadow-sm">
+          Daily Roster
+        </button>
+        <button id="topUnassignedBtn" onclick="navigateTo('overview'); openQuickAssignModal()" class="px-4 py-1.5 rounded-full text-sm font-medium text-muted hover:text-ink transition-all duration-200 inline-flex items-center gap-1.5">
+          <span>Unassigned</span>
+          <span id="navUnassignedCount" class="px-1.5 py-0.5 rounded-full text-[11px] font-bold bg-brand-soft text-brand border border-brand-roseborder tabular-nums">3</span>
+        </button>
+        <button id="topManageBtn" onclick="navigateTo('manage')" class="px-4 py-1.5 rounded-full text-sm font-medium text-muted hover:text-ink transition-all duration-200">
+          Manage Staff
+        </button>
+      </nav>
+
+      <!-- Right: DH Profile Avatar & Popover -->
+      <div class="relative shrink-0">
+        <button id="dhBtn" onclick="toggleProfilePopover(event)" class="w-10 h-10 rounded-full bg-brand hover:bg-brand-hover text-white text-xs font-extrabold tracking-wider flex items-center justify-center shadow-sm active:scale-95 transition-all" aria-label="Account and tools menu">
+          DH
+        </button>
+        <div id="profilePopover" class="hidden absolute right-0 mt-2.5 w-72 bg-white rounded-2xl border border-brand-border shadow-modal p-4 z-50 origin-top-right animate-pop">
+          <div class="flex items-center gap-3 pb-3 border-b border-slate-100">
+            <div class="w-10 h-10 rounded-full bg-brand-soft border border-brand-roseborder text-brand font-extrabold text-sm flex items-center justify-center">DH</div>
+            <div class="min-w-0">
+              <p class="text-sm font-bold text-ink truncate">Housekeeping Domain Head</p>
+              <p class="text-xs text-muted">Supervisor Account</p>
+            </div>
+          </div>
+          <div class="py-3 space-y-2 text-xs text-slate-600 border-b border-slate-100">
+            <div class="flex items-center gap-2.5 px-1">
+              <svg class="w-4 h-4 text-muted shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+              <span class="truncate font-medium text-ink">madasamymadhan222@gmail.com</span>
+            </div>
+            <div class="flex items-center gap-2.5 px-1">
+              <svg class="w-4 h-4 text-muted shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+              <span class="font-medium text-ink">9698924483</span>
+            </div>
+          </div>
+          <div class="pt-3">
+            <button onclick="resetDemoData()" class="w-full h-10 px-3 rounded-xl text-xs font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 flex items-center justify-center gap-2 transition-colors">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+              Reset Demo Data
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== FULL-PAGE OPERATIONS MENU OVERLAY ==================== -->
+  <div id="navMenuDropdown" class="hidden fixed inset-0 top-16 z-50 bg-[#FAF9FA]/95 backdrop-blur-md overflow-y-auto animate-pop">
+    <div class="max-w-3xl mx-auto px-4 sm:px-6 py-6 sm:py-10 space-y-5">
+      <div class="flex items-center justify-between border-b border-brand-border pb-4">
+        <div>
+          <p class="text-xs font-extrabold text-brand uppercase tracking-wider">Operations Menu</p>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-ink mt-0.5">Housekeeping Schedules &amp; Areas</h2>
+          <p class="text-xs text-muted mt-0.5">41 Staff · 12 Campus Areas</p>
+        </div>
+        <button onclick="closeNavMenu()" class="w-10 h-10 rounded-full bg-white border border-brand-border hover:bg-brand-soft text-ink hover:text-brand flex items-center justify-center shadow-card transition-all" aria-label="Close menu">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+      <nav class="grid grid-cols-1 gap-3" aria-label="Operations pages">
+        <a href="campus-areas.html" class="flex items-center justify-between p-4 sm:p-5 rounded-2xl bg-white border border-brand-border hover:border-brand hover:bg-brand-soft/60 shadow-card transition-all group">
+          <div>
+            <span class="text-base font-extrabold text-ink group-hover:text-brand transition-colors block">Campus Areas</span>
+            <span class="text-xs text-muted mt-0.5 block">12 Designated Areas · 4 Facility Tiers</span>
+          </div>
+          <span class="w-9 h-9 rounded-full bg-brand-soft text-brand flex items-center justify-center font-bold group-hover:bg-brand group-hover:text-white transition-all">›</span>
+        </a>
+        <a href="restroom-cycles.html" class="flex items-center justify-between p-4 sm:p-5 rounded-2xl bg-white border border-brand-border hover:border-brand hover:bg-brand-soft/60 shadow-card transition-all group">
+          <div>
+            <span class="text-base font-extrabold text-ink group-hover:text-brand transition-colors block">Restroom Cycles</span>
+            <span class="text-xs text-muted mt-0.5 block">10 Non-Hostel Areas (4× Daily) · Hostels (1× Daily)</span>
+          </div>
+          <span class="w-9 h-9 rounded-full bg-brand-soft text-brand flex items-center justify-center font-bold group-hover:bg-brand group-hover:text-white transition-all">›</span>
+        </a>
+        <a href="daily-routine.html" class="flex items-center justify-between p-4 sm:p-5 rounded-2xl bg-white border border-brand-border hover:border-brand hover:bg-brand-soft/60 shadow-card transition-all group">
+          <div>
+            <span class="text-base font-extrabold text-ink group-hover:text-brand transition-colors block">Daily Routine Timelines</span>
+            <span class="text-xs text-muted mt-0.5 block">Academic &amp; General (8) · Hostels — Boys &amp; Girls (4)</span>
+          </div>
+          <span class="w-9 h-9 rounded-full bg-brand-soft text-brand flex items-center justify-center font-bold group-hover:bg-brand group-hover:text-white transition-all">›</span>
+        </a>
+        <a href="weekly-schedule.html" class="flex items-center justify-between p-4 sm:p-5 rounded-2xl bg-white border border-brand-border hover:border-brand hover:bg-brand-soft/60 shadow-card transition-all group">
+          <div>
+            <span class="text-base font-extrabold text-ink group-hover:text-brand transition-colors block">Weekly Schedule</span>
+            <span class="text-xs text-muted mt-0.5 block">Mon–Sat (6-Day) · Hostels 7 Days/Week</span>
+          </div>
+          <span class="w-9 h-9 rounded-full bg-brand-soft text-brand flex items-center justify-center font-bold group-hover:bg-brand group-hover:text-white transition-all">›</span>
+        </a>
+        <a href="quarterly-schedule.html" class="flex items-center justify-between p-4 sm:p-5 rounded-2xl bg-white border border-brand-border hover:border-brand hover:bg-brand-soft/60 shadow-card transition-all group">
+          <div>
+            <span class="text-base font-extrabold text-ink group-hover:text-brand transition-colors block">Quarterly Schedule</span>
+            <span class="text-xs text-muted mt-0.5 block">Non-Permanent 90-Day Area Rotation</span>
+          </div>
+          <span class="w-9 h-9 rounded-full bg-brand-soft text-brand flex items-center justify-center font-bold group-hover:bg-brand group-hover:text-white transition-all">›</span>
+        </a>
+      </nav>
+    </div>
+  </div>
+
+  <!-- ==================== MAIN CONTENT ==================== -->
+  <main id="top" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-5 sm:pt-7 space-y-6">
+
+    <!-- ==================== HERO ROW ==================== -->
+    <section class="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4 animate-fade-up delay-1">
+      <div class="space-y-1">
+        <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-ink">Overview</h1>
+        <p id="heroSubtitle" class="text-sm font-medium text-muted">Housekeeping · Tuesday, Dec 22</p>
+      </div>
+
+      <!-- Right Controls: CTAs + Date Stepper Below -->
+      <div class="flex flex-col items-stretch sm:items-end gap-2.5 no-print">
+        <div class="flex items-center gap-2.5">
+          <button onclick="navigateTo('manage')" class="flex-1 sm:flex-none h-11 px-4 rounded-xl bg-white border border-brand-border hover:border-brand/40 hover:bg-brand-soft text-ink text-sm font-bold shadow-card active:scale-[0.97] transition-all flex items-center justify-center gap-1.5">
+            <svg class="w-4 h-4 text-brand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+            <span>Manage staff</span>
+          </button>
+
+          <button onclick="openNewTaskModal()" class="flex-1 sm:flex-none h-11 px-4 rounded-xl bg-brand hover:bg-brand-hover text-white text-sm font-bold shadow-sm hover:shadow-md active:scale-[0.97] transition-all flex items-center justify-center gap-1.5">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+            <span>New task</span>
+          </button>
+        </div>
+
+        <div class="flex items-center bg-white border border-brand-border rounded-xl h-11 px-1.5 shadow-card w-full justify-between">
+          <button onclick="stepDate(-1)" class="w-9 h-9 rounded-lg flex items-center justify-center text-muted hover:bg-brand-soft hover:text-brand active:scale-95 transition-all" aria-label="Previous day">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+          </button>
+          <div class="relative flex items-center gap-2 px-2">
+            <span id="dateDisplay" class="text-sm font-bold text-ink tabular-nums select-none">22-12-2026</span>
+            <svg class="w-4 h-4 text-brand shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
+            <input type="date" id="nativeDatePicker" onchange="setDate(this.value)" class="absolute inset-0 opacity-0 cursor-pointer" aria-label="Choose date" />
+          </div>
+          <button onclick="stepDate(1)" class="w-9 h-9 rounded-lg flex items-center justify-center text-muted hover:bg-brand-soft hover:text-brand active:scale-95 transition-all" aria-label="Next day">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SUNDAY OPERATIONS MODE BANNER ==================== -->
+    <div id="sundayBanner" class="hidden rounded-2xl border border-slate-300 bg-gradient-to-r from-slate-100 via-slate-50 to-indigo-50/60 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 animate-pop shadow-card">
+      <div class="flex items-start gap-3">
+        <div class="w-10 h-10 rounded-xl bg-slate-800 text-white flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+        </div>
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <h2 class="text-sm font-extrabold text-slate-900">Sunday Operations Mode</h2>
+            <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-indigo-100 text-indigo-800 border border-indigo-200">Active 7-Day Hostel Duty</span>
+          </div>
+          <p class="text-xs text-slate-600 mt-0.5">
+            Official weekly holiday for <strong>Academic Blocks, Admin Offices, Health Center &amp; Temple</strong> (6-day team). <strong>Hostel Operations Team</strong> (Boys &amp; Girls Hostels) remains on active 7-day continuous duty — no Sunday holiday.
+          </p>
+        </div>
+      </div>
+      <button onclick="filterByTier('Hostel'); scrollToSection('rosterSection');" class="h-9 px-3.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold shrink-0 self-start sm:self-center active:scale-95 transition-all">
+        View Hostel Team
+      </button>
+    </div>
+
+    <!-- ==================== 3 LIVE ANIMATED KPI CARDS ==================== -->
+    <section class="grid grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-5 animate-fade-up delay-2">
+      <!-- KPI 1: Tasks Completed (Hero Maroon) -->
+      <button onclick="clearFilters(); scrollToSection('rosterSection');" class="col-span-2 lg:col-span-1 text-left hero-gradient rounded-2xl p-5 sm:p-6 text-white shadow-hero hover:-translate-y-0.5 active:translate-y-0 transition-all flex items-center justify-between gap-4">
+        <div>
+          <p class="text-xs sm:text-sm font-medium text-white/85">Tasks completed</p>
+          <div id="kpiCompletedWrap" class="mt-1.5 flex items-baseline gap-1.5">
+            <span id="kpiCompleted" class="text-3xl sm:text-4xl font-extrabold tracking-tight tabular-nums">44</span>
+            <span class="text-base sm:text-lg font-medium text-white/70">/ <span id="kpiTotalTasks">88</span></span>
+          </div>
+          <div class="mt-2 flex flex-wrap items-center gap-2 text-xs font-medium text-white/80">
+            <span><span id="kpiRemaining">44</span> remaining</span>
+            <span class="px-2 py-0.5 rounded-full bg-white/15 text-pink-100 text-[11px] font-bold">Critical &lt;8:45: <span id="kpiCritical">4/4</span></span>
+          </div>
+        </div>
+        <div class="relative w-16 h-16 sm:w-[74px] sm:h-[74px] shrink-0">
+          <svg class="w-full h-full" viewBox="0 0 72 72">
+            <circle cx="36" cy="36" r="29" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="6" />
+            <circle id="kpiRing" class="ring-circle" cx="36" cy="36" r="29" fill="none" stroke="#F9A8D4" stroke-width="6" stroke-linecap="round" stroke-dasharray="182.21" stroke-dashoffset="91.11" />
+          </svg>
+          <div class="absolute inset-0 flex items-center justify-center">
+            <span id="kpiPct" class="text-xs sm:text-sm font-extrabold text-white tabular-nums">50%</span>
+          </div>
+        </div>
+      </button>
+
+      <!-- KPI 2: Attendance -->
+      <button onclick="scrollToSection('rosterSection')" class="text-left bg-white rounded-2xl border border-brand-border p-4 sm:p-6 shadow-card hover:shadow-card-hover hover:-translate-y-0.5 active:translate-y-0 transition-all flex items-center justify-between gap-2">
+        <div>
+          <p class="text-xs sm:text-sm font-medium text-muted">Attendance</p>
+          <div id="kpiAttendanceWrap" class="mt-1.5 flex items-baseline gap-1">
+            <span id="kpiPresent" class="text-2xl sm:text-4xl font-extrabold tracking-tight text-ink tabular-nums">41</span>
+            <span class="text-sm sm:text-lg font-semibold text-slate-400">/ <span id="kpiTotalStaff">41</span></span>
+          </div>
+          <p id="kpiAttSub" class="mt-1 text-xs font-medium text-muted">0 absent</p>
+        </div>
+        <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-brand-soft border border-brand-roseborder text-brand flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        </div>
+      </button>
+
+      <!-- KPI 3: Awaiting Verification -->
+      <button onclick="quickFilterStatus('Awaiting verification')" class="text-left bg-white rounded-2xl border border-brand-border p-4 sm:p-6 shadow-card hover:shadow-card-hover hover:-translate-y-0.5 active:translate-y-0 transition-all flex items-center justify-between gap-2">
+        <div>
+          <p class="text-xs sm:text-sm font-medium text-muted">Awaiting verification</p>
+          <div id="kpiAwaitingWrap" class="mt-1.5">
+            <span id="kpiAwaiting" class="text-2xl sm:text-4xl font-extrabold tracking-tight text-ink tabular-nums">2</span>
+          </div>
+          <p class="mt-1 text-xs font-medium text-muted"><span id="kpiVerified">42</span> verified</p>
+        </div>
+        <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-purple-50 border border-purple-100 text-purple-600 flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+        </div>
+      </button>
+    </section>
+
+    <!-- ==================== SECTION 1: DAILY ROSTER & TASK QUEUE ==================== -->
+    <section id="rosterSection" class="scroll-mt-20 bg-white rounded-2xl border border-brand-border shadow-card overflow-hidden animate-fade-up delay-3">
+      <!-- Header & View Mode Switcher -->
+      <div class="px-4 sm:px-6 pt-5 pb-4 border-b border-slate-100 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2.5">
+            <h2 class="text-base sm:text-lg font-extrabold text-ink">Daily Operations</h2>
+            <!-- Toggle: Staff Roster (41) vs All Tasks Queue (88) -->
+            <div class="inline-flex items-center bg-[#F4EFF1] p-1 rounded-xl border border-brand-border no-print">
+              <button id="viewRosterBtn" onclick="setRosterViewMode('roster')" class="px-3 py-1 rounded-lg text-xs font-bold bg-white text-brand shadow-sm transition-all">
+                Staff Roster (<span id="modeStaffCount">41</span>)
+              </button>
+              <button id="viewQueueBtn" onclick="setRosterViewMode('queue')" class="px-3 py-1 rounded-lg text-xs font-semibold text-muted hover:text-ink transition-all">
+                All Tasks Queue (<span id="modeTaskCount">88</span>)
+              </button>
+            </div>
+          </div>
+
+          <button onclick="clearFilters()" class="self-start sm:self-center text-xs sm:text-sm font-bold text-brand hover:underline no-print">
+            Clear filters
+          </button>
+        </div>
+
+        <!-- Quick Action Alert Strip -->
+        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5 no-print">
+          <button id="alertAwaitingBtn" onclick="quickFilterStatus('Awaiting verification')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-brand-soft text-brand border border-brand-roseborder hover:bg-brand-tint shrink-0 active:scale-95 transition-all">
+            <span class="w-2 h-2 rounded-full bg-brand dot-pulse"></span>
+            <span id="alertAwaitingText">2 Awaiting Verification</span>
+          </button>
+          <button id="alertUnassignedBtn" onclick="openQuickAssignModal()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 shrink-0 active:scale-95 transition-all">
+            <span id="alertUnassignedText">3 Unassigned Tasks</span>
+            <span class="opacity-70">›</span>
+          </button>
+          <button onclick="quickFilterStatus('Critical')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 shrink-0 active:scale-95 transition-all">
+            <span id="alertCriticalText">Critical &lt;8:45 AM: 4/4</span>
+          </button>
+          <button id="alertCoverageBtn" onclick="scrollToSection('operationsSection')" class="hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-indigo-50 text-indigo-800 border border-indigo-200 hover:bg-indigo-100 shrink-0 active:scale-95 transition-all">
+            <span id="alertCoverageText">0 Leave Coverages</span>
+          </button>
+        </div>
+
+        <!-- Horizontal Scrollable Facility Tier Filter Chips -->
+        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5 no-print" id="tierChipBar">
+          <!-- Populated by JS -->
+        </div>
+
+        <!-- Search & Dropdown Filters -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2.5 no-print">
+          <div class="relative lg:col-span-4">
+            <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input type="text" id="searchInput" oninput="applyFilters()" placeholder="Search name, biometric ID, area, or task..." class="w-full h-11 pl-10 pr-4 rounded-xl border border-brand-border text-sm text-ink placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand transition-all bg-white" />
+          </div>
+          <select id="filterArea" onchange="applyFilters()" class="lg:col-span-3 h-11 px-3 rounded-xl border border-brand-border text-sm font-medium text-ink bg-white focus:outline-none focus:ring-2 focus:ring-brand/20 status-select"></select>
+          <select id="filterAttendance" onchange="applyFilters()" class="lg:col-span-2 h-11 px-3 rounded-xl border border-brand-border text-sm font-medium text-ink bg-white focus:outline-none focus:ring-2 focus:ring-brand/20 status-select">
+            <option value="all">All attendance</option>
+            <option value="Present">Present</option>
+            <option value="Absent">Absent</option>
+            <option value="Removed">Removed</option>
+          </select>
+          <select id="filterStatus" onchange="applyFilters()" class="lg:col-span-3 h-11 px-3 rounded-xl border border-brand-border text-sm font-medium text-ink bg-white focus:outline-none focus:ring-2 focus:ring-brand/20 status-select">
+            <option value="all">All task statuses</option>
+            <option value="Awaiting verification">Awaiting verification</option>
+            <option value="Unassigned">Unassigned</option>
+            <option value="Critical">Critical &lt; 8:45 AM</option>
+            <option value="Completed">Completed</option>
+            <option value="Not completed">Not completed</option>
+            <option value="Warden">Warden directive</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- MODE A: STAFF ROSTER (NO TIME COLUMN!) -->
+      <div id="rosterViewContainer">
+        <!-- Desktop Table -->
+        <div class="hidden md:block overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-slate-100 bg-[#FAF7F8] text-xs font-bold text-muted uppercase tracking-wider">
+                <th class="py-3 pl-6 pr-4 w-[48%]">Name</th>
+                <th class="py-3 px-4 w-[28%]">Task Summary</th>
+                <th class="py-3 pl-4 pr-6 w-[24%] text-right">Attendance</th>
+              </tr>
+            </thead>
+            <tbody id="rosterTableBody" class="divide-y divide-slate-100 text-sm"></tbody>
+          </table>
+        </div>
+        <!-- Mobile Stacked Cards -->
+        <div id="rosterMobileList" class="md:hidden divide-y divide-slate-100"></div>
+      </div>
+
+      <!-- MODE B: ALL TASKS QUEUE (88) -->
+      <div id="queueViewContainer" class="hidden">
+        <div class="hidden md:block overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-slate-100 bg-[#FAF7F8] text-xs font-bold text-muted uppercase tracking-wider">
+                <th class="py-3 pl-6 pr-4 w-[22%]">Name / Assign</th>
+                <th class="py-3 px-4 w-[38%]">Task</th>
+                <th class="py-3 px-4 w-[20%]">Completion</th>
+                <th class="py-3 pl-4 pr-6 w-[20%] text-right">Verification</th>
+              </tr>
+            </thead>
+            <tbody id="queueTableBody" class="divide-y divide-slate-100 text-sm"></tbody>
+          </table>
+        </div>
+        <div id="queueMobileList" class="md:hidden divide-y divide-slate-100"></div>
+      </div>
+
+      <!-- Empty state -->
+      <div id="rosterEmptyState" class="hidden py-12 px-6 text-center">
+        <p class="text-sm font-bold text-ink">No matching records found</p>
+        <p class="text-xs text-muted mt-1">Try adjusting your search or clearing active filters.</p>
+        <button onclick="clearFilters()" class="mt-4 h-10 px-4 rounded-xl bg-brand-soft text-brand border border-brand-roseborder text-xs font-bold hover:bg-brand-tint transition-colors">Clear all filters</button>
+      </div>
+
+      <div class="px-4 sm:px-6 py-2.5 bg-[#FAF7F8] border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-[11px] text-muted">
+        <span>Tip: Click any staff member's name or task summary to open their task, completion &amp; verification popup.</span>
+        <span id="rosterFooterCount" class="font-semibold">Showing 41 of 41 staff</span>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== VIEW 2: MANAGE STAFF PAGE ==================== -->
+  <section id="viewManage" class="hidden flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-5 sm:pt-7 pb-12 space-y-6 animate-fade-up">
+    <div class="space-y-2">
+      <button
+        onclick="navigateTo('overview')"
+        class="inline-flex items-center gap-1.5 text-sm font-semibold text-brand hover:text-brand-hover transition group"
+      >
+        <svg class="w-4 h-4 group-hover:-translate-x-0.5 transition-transform" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+        </svg>
+        Back to Overview
+      </button>
+      <div>
+        <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-ink">Manage Staff</h1>
+        <p class="text-xs sm:text-sm text-muted mt-1">Add new staff members, inspect credentials, edit details, and control daily roster membership.</p>
+      </div>
+    </div>
+
+    <!-- Clean Top Action Bar / Toolbar -->
+    <div class="bg-white rounded-2xl border border-brand-border shadow-card p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <div class="flex flex-wrap items-center gap-3">
+        <button
+          onclick="openAddStaffModal()"
+          class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-brand hover:bg-brand-hover text-white text-sm font-bold shadow-sm transition active:scale-[0.98]"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"/>
+          </svg>
+          + Add Staff
+        </button>
+
+        <div class="hidden sm:flex items-center gap-2 pl-2 border-l border-slate-200">
+          <span class="px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700">
+            Total: <span id="manageTotalCount" class="tabular-nums">41</span>
+          </span>
+          <span class="px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700">
+            On Roster: <span id="manageActiveCount" class="tabular-nums">41</span>
+          </span>
+          <span class="px-3 py-1 rounded-full text-xs font-semibold bg-rose-50 text-rose-700">
+            Removed: <span id="manageRemovedCount" class="tabular-nums">0</span>
+          </span>
+        </div>
+      </div>
+
+      <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+        <div class="relative flex-1 sm:w-64">
+          <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="11" cy="11" r="8"/><path stroke-linecap="round" d="m21 21-4.3-4.3"/>
+          </svg>
+          <input
+            id="manageSearch"
+            type="text"
+            oninput="renderManageStaff()"
+            placeholder="Search by name, ID, mobile..."
+            class="w-full pl-10 pr-4 py-2 rounded-full border border-brand-border bg-slate-50/60 focus:bg-white text-sm text-ink placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand transition"
+          />
+        </div>
+        <div class="inline-flex items-center bg-[#F4EFF1] p-1 rounded-full border border-brand-border self-start sm:self-auto">
+          <button id="mFilterAll" onclick="setManageFilter('all')" class="px-3 py-1 rounded-full text-xs font-bold bg-white text-brand shadow-sm transition">All</button>
+          <button id="mFilterActive" onclick="setManageFilter('active')" class="px-3 py-1 rounded-full text-xs font-medium text-muted hover:text-ink transition">On Roster</button>
+          <button id="mFilterRemoved" onclick="setManageFilter('removed')" class="px-3 py-1 rounded-full text-xs font-medium text-muted hover:text-ink transition">Removed</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Staff Name List Table Card -->
+    <div class="bg-white rounded-2xl border border-brand-border shadow-card overflow-hidden">
+      <div id="manageStaffContainer" class="overflow-x-auto"></div>
+    </div>
+  </section>
+
+  <!-- ==================== FLOATING SCROLL TO TOP ==================== -->
+  <button id="scrollTopBtn" onclick="window.scrollTo({top:0,behavior:'smooth'})" class="fixed right-4 bottom-6 z-30 w-10 h-10 rounded-full bg-white border border-brand-border text-ink hover:text-brand shadow-card-hover flex items-center justify-center opacity-0 pointer-events-none translate-y-3 transition-all no-print" aria-label="Scroll to top">
+    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m18 15-6-6-6 6"/></svg>
+  </button>
+
+  <!-- ==================== SECOND POPUP PAGE: STAFF MODAL / MOBILE BOTTOM SHEET ==================== -->
+  <div id="staffModalBackdrop" class="modal-backdrop fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-[2px] flex items-end md:items-center justify-center p-0 md:p-6" onclick="onBackdropClick(event, 'staffModalBackdrop', closeStaffModal)">
+    <div id="staffModalPanel" class="modal-panel bg-white w-full md:max-w-3xl rounded-t-3xl md:rounded-2xl shadow-modal max-h-[92vh] flex flex-col overflow-hidden">
+      <!-- Mobile drag handle -->
+      <div id="modalDragHandle" class="md:hidden pt-3 pb-1 flex justify-center cursor-grab touch-none">
+        <div class="w-11 h-1.5 rounded-full bg-slate-300"></div>
+      </div>
+
+      <!-- Sticky Header -->
+      <div class="px-4 sm:px-6 pt-3 pb-4 border-b border-slate-100 space-y-3.5 shrink-0">
+        <div class="flex items-start justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <div id="modalAvatar" class="w-12 h-12 rounded-full flex items-center justify-center font-extrabold text-sm shrink-0">LD</div>
+            <div class="min-w-0">
+              <div class="flex flex-wrap items-center gap-2">
+                <h3 id="modalStaffName" class="text-lg font-extrabold text-ink truncate">Lakshmi Devi</h3>
+                <span id="modalStaffId" class="text-xs font-bold text-muted bg-slate-100 px-2.5 py-0.5 rounded-full">ID 7001</span>
+              </div>
+            </div>
+          </div>
+          <button onclick="closeStaffModal()" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center shrink-0" aria-label="Close popup">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+          </button>
+        </div>
+
+        <!-- Prev / Next + New Task Row -->
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <button onclick="switchModalStaff(-1)" class="h-9 px-3 rounded-xl border border-brand-border bg-white hover:bg-brand-soft text-xs font-bold text-ink active:scale-95 transition-all">‹ Prev</button>
+            <button onclick="switchModalStaff(1)" class="h-9 px-3 rounded-xl border border-brand-border bg-white hover:bg-brand-soft text-xs font-bold text-ink active:scale-95 transition-all">Next ›</button>
+          </div>
+          <button onclick="openNewTaskModal({ staffId: currentModalStaffId, area: getCurrentModalStaff()?.area })" class="h-9 px-4 rounded-xl bg-brand hover:bg-brand-hover text-white text-xs font-bold shadow-sm active:scale-95 transition-all">+ New task</button>
+        </div>
+
+        <!-- 4-Column Summary Strip (TOTAL / DONE / AWAITING / VERIFIED) -->
+        <div class="grid grid-cols-4 gap-2">
+          <div class="rounded-xl border border-slate-200 bg-white py-2 px-1 text-center">
+            <p class="text-[10px] font-bold text-muted uppercase tracking-wider">TOTAL</p>
+            <p id="modalSumTotal" class="text-base font-extrabold text-ink mt-0.5 tabular-nums">0</p>
+          </div>
+          <div class="rounded-xl border border-emerald-200 bg-emerald-50/70 py-2 px-1 text-center">
+            <p class="text-[10px] font-bold text-emerald-700 uppercase tracking-wider">DONE</p>
+            <p id="modalSumDone" class="text-base font-extrabold text-emerald-800 mt-0.5 tabular-nums">0</p>
+          </div>
+          <div class="rounded-xl border border-brand-roseborder bg-brand-soft py-2 px-1 text-center">
+            <p class="text-[10px] font-bold text-brand uppercase tracking-wider">AWAITING</p>
+            <p id="modalSumAwaiting" class="text-base font-extrabold text-brand mt-0.5 tabular-nums">0</p>
+          </div>
+          <div class="rounded-xl border border-purple-200 bg-purple-50/70 py-2 px-1 text-center">
+            <p class="text-[10px] font-bold text-purple-700 uppercase tracking-wider">VERIFIED</p>
+            <p id="modalSumVerified" class="text-base font-extrabold text-purple-800 mt-0.5 tabular-nums">0</p>
+          </div>
+        </div>
+
+        <!-- Leave Coverage Banner -->
+        <div id="modalCoverageBanner" class="hidden rounded-xl px-3 py-2 text-xs font-medium"></div>
+      </div>
+
+      <!-- Scrollable Task List -->
+      <div id="modalTaskList" class="flex-1 overflow-y-auto px-4 sm:px-6 py-4 space-y-3"></div>
+
+      <!-- Footer: Quick assign unassigned task -->
+      <div class="px-4 sm:px-6 py-3.5 bg-[#FAF7F8] border-t border-slate-100 space-y-2 shrink-0 pb-safe">
+        <span class="block text-xs font-bold text-ink">Quick assign:</span>
+        <div class="flex items-center gap-2">
+          <select id="modalQuickAssignSelect" class="flex-1 h-10 px-3 rounded-xl border border-brand-border text-xs font-medium bg-white status-select"></select>
+          <button onclick="quickAssignToModalStaff()" class="h-10 px-4 rounded-xl bg-brand-soft text-brand border border-brand-roseborder hover:bg-brand-tint text-xs font-bold shrink-0">Assign</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== LEAVE COVERAGE / ZONE SPLIT MODAL ==================== -->
+  <div id="leaveModalBackdrop" class="modal-backdrop fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-0 sm:p-4" onclick="onBackdropClick(event, 'leaveModalBackdrop', closeLeaveModal)">
+    <div class="modal-panel bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-2xl shadow-modal max-h-[88vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-extrabold text-ink">Leave Coverage &amp; Zone Split</h3>
+          <p id="leaveSubtitle" class="text-xs text-muted mt-0.5">Ensure zero campus downtime</p>
+        </div>
+        <button onclick="closeLeaveModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center">✕</button>
+      </div>
+      <div class="p-5 overflow-y-auto space-y-4 flex-1">
+        <div class="rounded-xl bg-rose-50 border border-rose-200 p-3 text-xs text-rose-900" id="leaveAbsentInfo"></div>
+        <div>
+          <p class="text-xs font-bold text-ink mb-2">Select on-duty staff to absorb zone &amp; incomplete tasks:</p>
+          <div id="leaveCandidatesList" class="space-y-1.5 max-h-60 overflow-y-auto pr-1"></div>
+        </div>
+      </div>
+      <div class="px-5 py-3.5 bg-[#FAF7F8] border-t border-slate-100 flex items-center justify-end gap-2 pb-safe">
+        <button onclick="closeLeaveModal()" class="h-10 px-4 rounded-xl border border-brand-border text-xs font-bold text-ink bg-white">Skip for now</button>
+        <button onclick="applyLeaveCoverage()" class="h-10 px-4 rounded-xl bg-brand hover:bg-brand-hover text-white text-xs font-bold">Split Tasks Evenly &amp; Cover</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== QUICK ASSIGN UNASSIGNED TASKS MODAL ==================== -->
+  <div id="quickAssignModalBackdrop" class="modal-backdrop fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-0 sm:p-4" onclick="onBackdropClick(event, 'quickAssignModalBackdrop', closeQuickAssignModal)">
+    <div class="modal-panel bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-2xl shadow-modal max-h-[85vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-extrabold text-ink">Unassigned Tasks Queue</h3>
+          <p class="text-xs text-muted mt-0.5">Assign pending campus tasks in 1 click</p>
+        </div>
+        <button onclick="closeQuickAssignModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center">✕</button>
+      </div>
+      <div id="quickAssignList" class="p-4 overflow-y-auto space-y-3 pb-safe"></div>
+    </div>
+  </div>
+
+  <!-- ==================== MANAGE STAFF MODALS ==================== -->
+  <!-- 1. ADD STAFF POPUP MODAL -->
+  <div id="addStaffModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4">
+    <div onclick="closeModal('addStaffModal')" class="absolute inset-0 bg-slate-900/45 backdrop-blur-[2px]"></div>
+    <div class="relative w-full max-w-md bg-white rounded-2xl shadow-modal border border-brand-border overflow-hidden animate-pop">
+      <div class="px-6 py-4 border-b border-slate-100 flex items-start justify-between">
+        <div>
+          <h3 class="font-extrabold text-lg text-ink">Add Staff</h3>
+          <p class="text-xs text-muted mt-0.5">Create a new staff profile and credentials</p>
+        </div>
+        <button onclick="closeModal('addStaffModal')" class="p-1.5 rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <form id="addStaffForm" onsubmit="handleSaveNewStaff(event)" class="p-6 space-y-4">
+        <div>
+          <label for="addName" class="block text-xs font-bold text-ink mb-1.5">Name <span class="text-rose-600">*</span></label>
+          <input id="addName" type="text" placeholder="Enter staff full name" class="w-full px-3.5 py-2.5 rounded-xl border border-brand-border text-sm text-ink focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand transition" />
+          <p id="errAddName" class="hidden text-xs text-rose-600 mt-1 font-medium"></p>
+        </div>
+
+        <div>
+          <label for="addMobile" class="block text-xs font-bold text-ink mb-1.5">Mobile Number <span class="text-slate-400 font-normal">(optional)</span></label>
+          <input id="addMobile" type="tel" placeholder="10-digit mobile number" class="w-full px-3.5 py-2.5 rounded-xl border border-brand-border text-sm text-ink focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand transition" />
+        </div>
+
+        <div>
+          <label for="addPassword" class="block text-xs font-bold text-ink mb-1.5">Password <span class="text-rose-600">*</span></label>
+          <div class="relative">
+            <input id="addPassword" type="password" oninput="validateAddPasswordMatch()" placeholder="Create a password" class="w-full pl-3.5 pr-10 py-2.5 rounded-xl border border-brand-border text-sm text-ink focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand transition" />
+            <button type="button" onclick="toggleInputVisibility('addPassword', this)" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 transition" aria-label="Toggle password visibility">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+            </button>
+          </div>
+          <p id="errAddPassword" class="hidden text-xs text-rose-600 mt-1 font-medium"></p>
+        </div>
+
+        <div>
+          <label for="addConfirmPassword" class="block text-xs font-bold text-ink mb-1.5">Confirm Password <span class="text-rose-600">*</span></label>
+          <div class="relative">
+            <input id="addConfirmPassword" type="password" oninput="validateAddPasswordMatch()" placeholder="Re-enter password" class="w-full pl-3.5 pr-10 py-2.5 rounded-xl border border-brand-border text-sm text-ink focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand transition" />
+            <button type="button" onclick="toggleInputVisibility('addConfirmPassword', this)" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 transition" aria-label="Toggle confirm password visibility">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+            </button>
+          </div>
+          <p id="errAddConfirm" class="hidden text-xs text-rose-600 mt-1 font-medium"></p>
+        </div>
+
+        <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+          <button type="button" onclick="clearAddStaffForm()" class="px-4 py-2 rounded-full text-sm font-semibold text-slate-600 hover:text-ink hover:bg-slate-100 border border-brand-border transition">Clear</button>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="closeModal('addStaffModal')" class="px-4 py-2 rounded-full text-sm font-semibold text-slate-600 hover:bg-slate-100 transition">Cancel</button>
+            <button type="submit" class="px-5 py-2 rounded-full bg-brand hover:bg-brand-hover text-white text-sm font-bold shadow-sm transition active:scale-[0.98]">Save Staff</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 2. WHATSAPP-STYLE INFO & PASSWORD POPUP -->
+  <div id="infoPasswordModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4">
+    <div onclick="closeModal('infoPasswordModal')" class="absolute inset-0 bg-slate-900/40 backdrop-blur-[2px]"></div>
+    <div class="relative w-full max-w-xs sm:max-w-sm bg-white rounded-2xl shadow-modal border border-brand-border overflow-hidden animate-pop">
+      <div class="bg-[#FAF7F8] px-5 py-4 border-b border-slate-100 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div id="infoAvatar" class="w-11 h-11 rounded-full flex items-center justify-center font-bold text-sm shrink-0">KR</div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5">
+              <h3 id="infoName" class="font-bold text-base text-ink truncate">Kavitha R</h3>
+              <span id="infoOnlineDot" class="w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0" title="On Roster"></span>
+            </div>
+            <p id="infoSubId" class="text-xs text-muted font-medium">Biometric ID 7002</p>
+          </div>
+        </div>
+        <button onclick="closeModal('infoPasswordModal')" class="p-1.5 rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-200/70 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="p-5 space-y-3.5">
+        <div class="flex items-center justify-between text-sm">
+          <span class="text-muted">Mobile</span>
+          <span id="infoMobile" class="font-semibold text-ink tabular-nums">+91 98401 24702</span>
+        </div>
+        <div class="flex items-center justify-between text-sm">
+          <span class="text-muted">Assigned Block</span>
+          <span id="infoBlock" class="font-medium text-ink text-right">Automobile Block · Mon–Sat</span>
+        </div>
+        <div class="flex items-center justify-between text-sm">
+          <span class="text-muted">Attendance</span>
+          <span id="infoAttendance" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700">Present</span>
+        </div>
+
+        <div class="pt-3 border-t border-slate-100 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wide text-muted">Password</span>
+            <span id="infoPasswordHint" class="text-[11px] font-medium text-brand">Click to view password</span>
+          </div>
+
+          <div
+            id="infoPasswordBox"
+            onclick="toggleInfoPasswordReveal()"
+            role="button"
+            tabindex="0"
+            onkeydown="if(event.key==='Enter'||event.key===' ') toggleInfoPasswordReveal()"
+            class="flex items-center justify-between gap-2 px-4 py-3 rounded-xl bg-brand-soft hover:bg-brand-tint/60 border border-brand-roseborder cursor-pointer transition select-none"
+          >
+            <span id="infoPasswordText" class="font-mono font-bold text-base tracking-widest text-ink">***</span>
+            <div class="flex items-center gap-1.5">
+              <button type="button" id="infoCopyBtn" onclick="event.stopPropagation(); copyInfoPassword();" class="hidden px-2.5 py-1 rounded-lg bg-white hover:bg-slate-50 text-xs font-semibold text-ink border border-brand-border shadow-sm transition">Copy</button>
+              <span class="p-1 rounded-lg text-brand">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                </svg>
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. EDIT STAFF POPUP MODAL -->
+  <div id="editStaffModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4">
+    <div onclick="closeModal('editStaffModal')" class="absolute inset-0 bg-slate-900/45 backdrop-blur-[2px]"></div>
+    <div class="relative w-full max-w-md bg-white rounded-2xl shadow-modal border border-brand-border overflow-hidden animate-pop">
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div id="editAvatar" class="w-10 h-10 rounded-full flex items-center justify-center font-bold text-sm">KR</div>
+          <div>
+            <h3 class="font-bold text-base text-ink">Edit Staff</h3>
+            <p id="editSubId" class="text-xs text-muted">Biometric ID 7002</p>
+          </div>
+        </div>
+        <button onclick="closeModal('editStaffModal')" class="p-1.5 rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <form onsubmit="handleSaveEditStaff(event)" class="p-6 space-y-4">
+        <div>
+          <label for="editName" class="block text-xs font-bold text-ink mb-1.5">Change Name <span class="text-rose-600">*</span></label>
+          <input id="editName" type="text" required class="w-full px-3.5 py-2.5 rounded-xl border border-brand-border text-sm text-ink focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand transition" />
+        </div>
+
+        <div>
+          <label for="editPassword" class="block text-xs font-bold text-ink mb-1.5">Change Password <span class="text-rose-600">*</span></label>
+          <div class="relative">
+            <input id="editPassword" type="password" required class="w-full pl-3.5 pr-10 py-2.5 rounded-xl border border-brand-border text-sm text-ink focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand transition" />
+            <button type="button" onclick="toggleInputVisibility('editPassword', this)" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <label for="editMobile" class="block text-xs font-bold text-ink mb-1.5">Change Mobile Number</label>
+          <input id="editMobile" type="tel" placeholder="e.g. 98401 23456" class="w-full px-3.5 py-2.5 rounded-xl border border-brand-border text-sm text-ink focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand transition" />
+        </div>
+
+        <div class="pt-3 border-t border-slate-100 flex items-center justify-end gap-2">
+          <button type="button" onclick="closeModal('editStaffModal')" class="px-4 py-2 rounded-full text-sm font-semibold text-slate-600 hover:bg-slate-100 transition">Cancel</button>
+          <button type="submit" class="px-5 py-2 rounded-full bg-brand hover:bg-brand-hover text-white text-sm font-bold shadow-sm transition active:scale-[0.98]">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 4. DELETE PERMANENTLY CONFIRMATION MODAL -->
+  <div id="deleteConfirmModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4">
+    <div onclick="closeModal('deleteConfirmModal')" class="absolute inset-0 bg-slate-900/45 backdrop-blur-[2px]"></div>
+    <div class="relative w-full max-w-sm bg-white rounded-2xl shadow-modal border border-brand-border p-6 space-y-4 animate-pop">
+      <div class="w-12 h-12 rounded-full bg-rose-50 text-rose-600 flex items-center justify-center mx-auto">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+      </div>
+      <div class="text-center space-y-1">
+        <h3 class="font-bold text-lg text-ink">Delete Staff Permanently?</h3>
+        <p class="text-sm text-muted">Are you sure you want to delete <span id="deleteTargetName" class="font-semibold text-ink"></span>? This cannot be undone.</p>
+      </div>
+      <div class="flex items-center justify-center gap-3 pt-2">
+        <button onclick="closeModal('deleteConfirmModal')" class="flex-1 py-2.5 rounded-full text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 transition">Cancel</button>
+        <button onclick="confirmPermanentDelete()" class="flex-1 py-2.5 rounded-full text-sm font-bold text-white bg-rose-600 hover:bg-rose-700 transition">Delete Permanently</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== NEW TASK / WARDEN DIRECTIVE MODAL ==================== -->
+  <div id="newTaskModalBackdrop" class="modal-backdrop fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-0 sm:p-4" onclick="onBackdropClick(event, 'newTaskModalBackdrop', closeNewTaskModal)">
+    <div class="modal-panel bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl shadow-modal overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+        <h3 class="text-base font-extrabold text-ink">New Task / Directive</h3>
+        <button onclick="closeNewTaskModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center">✕</button>
+      </div>
+      <form onsubmit="submitNewTask(event)" class="p-5 space-y-3.5 pb-safe">
+        <div>
+          <label class="block text-xs font-bold text-ink mb-1">Task Title</label>
+          <input type="text" id="ntTitle" required placeholder="e.g., Water cooler refill" class="w-full h-11 px-3.5 rounded-xl border border-brand-border text-sm focus:outline-none focus:ring-2 focus:ring-brand/20" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-ink mb-1">Campus Area</label>
+            <select id="ntArea" class="w-full h-11 px-2.5 rounded-xl border border-brand-border text-xs font-medium bg-white status-select"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-ink mb-1">Time Slot</label>
+            <input type="text" id="ntTime" required value="9:00 AM – 10:00 AM" class="w-full h-11 px-3 rounded-xl border border-brand-border text-xs focus:outline-none focus:ring-2 focus:ring-brand/20" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-ink mb-1">Category</label>
+            <select id="ntCategory" class="w-full h-11 px-2.5 rounded-xl border border-brand-border text-xs font-medium bg-white status-select">
+              <option value="General">General Routine</option>
+              <option value="Restroom C1">Restroom Cycle 1 (8:40 AM)</option>
+              <option value="Restroom C2">Restroom Cycle 2 (10:30 AM)</option>
+              <option value="Restroom C3">Restroom Cycle 3 (1:00 PM)</option>
+              <option value="Restroom C4">Restroom Cycle 4 (2:30 PM)</option>
+              <option value="Water Cooler">Water Cooler Refill</option>
+              <option value="Sweeping">Sweeping</option>
+              <option value="Warden Directive">Warden Directive (Hostel)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-ink mb-1">Assign Staff</label>
+            <select id="ntStaff" class="w-full h-11 px-2.5 rounded-xl border border-brand-border text-xs font-medium bg-white status-select"></select>
+          </div>
+        </div>
+        <label class="flex items-center gap-2 text-xs font-semibold text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2 cursor-pointer">
+          <input type="checkbox" id="ntCritical" class="rounded text-brand focus:ring-brand" />
+          <span>Mark as Critical Priority (&lt; 8:45 AM deadline)</span>
+        </label>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeNewTaskModal()" class="h-10 px-4 rounded-xl border border-brand-border text-xs font-bold text-ink">Cancel</button>
+          <button type="submit" class="h-10 px-5 rounded-xl bg-brand hover:bg-brand-hover text-white text-xs font-bold">Create Task</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST CONTAINER ==================== -->
+  <div id="toastContainer" class="fixed bottom-20 md:bottom-6 left-1/2 -translate-x-1/2 md:left-auto md:translate-x-0 md:right-6 z-[70] flex flex-col gap-2 w-[calc(100%-2rem)] md:w-auto max-w-sm pointer-events-none"></div>
+
+  <script>
+    /* =====================================================================
+       CONSTANTS & CAMPUS DEFINITION (FROM HOUSEKEEPING_TASK_SCHEDULE.DOCX)
+       ===================================================================== */
+    const STORAGE_KEY = 'dh_housekeeping_v2';
+
+    const FACILITY_TIERS = [
+      { id: 'Academic', label: 'Academic Blocks', daysLabel: 'Mon–Sat · Sunday Off', areas: ['VB Block', 'Automobile Block', 'Bill Gates Block', 'Civil Block', 'Abdul Kalam Block', 'Anna Block'] },
+      { id: 'Admin', label: 'Administrative Offices', daysLabel: 'Mon–Sat · Sunday Off', areas: ['Old Admin (CEO Office)', 'New Admin (Principal Office)'] },
+      { id: 'Hostel', label: 'Residential Facilities', daysLabel: '7 Days/Wk · No Sunday Off', areas: ['Boys Hostel', 'Girls Hostel'] },
+      { id: 'Other', label: 'Other Campus Facilities', daysLabel: 'Mon–Sat · Sunday Off', areas: ['Health Center', 'Temple'] },
+    ];
+
+    const ALL_AREAS = FACILITY_TIERS.flatMap(t => t.areas);
+    const NON_HOSTEL_AREAS = FACILITY_TIERS.filter(t => t.id !== 'Hostel').flatMap(t => t.areas);
+
+    function getTierForArea(area) {
+      const found = FACILITY_TIERS.find(t => t.areas.includes(area));
+      return found ? found.id : 'Academic';
+    }
+
+    const PASTEL_COLORS = [
+      { bg: '#FEF3C7', fg: '#854D0E' }, // amber
+      { bg: '#FCE7F3', fg: '#9D174D' }, // pink
+      { bg: '#DBEAFE', fg: '#1E40AF' }, // blue
+      { bg: '#EDE9FE', fg: '#6D28D9' }, // purple
+      { bg: '#DCFCE7', fg: '#166534' }, // green
+      { bg: '#FFEDD5', fg: '#9A3412' }, // orange
+      { bg: '#CCFBF1', fg: '#115E59' }, // teal
+      { bg: '#E0E7FF', fg: '#3730A3' }, // indigo
+      { bg: '#F3E8FF', fg: '#7E22CE' }, // lavender
+    ];
+
+    function makeInitials(name) {
+      const p = name.trim().split(/\s+/);
+      return (p[0][0] + (p[1] ? p[1][0] : (p[0][1] || ''))).toUpperCase();
+    }
+
+    /* =====================================================================
+       DETERMINISTIC SEED DATA: EXACTLY 41 STAFF & 88 TASKS
+       (42 Verified + 2 Awaiting = 44 Completed; 44 Not completed = 88 Total)
+       ===================================================================== */
+    function buildSeedState() {
+      const rawStaff = [
+        { id: '7001', name: 'Lakshmi Devi', area: 'VB Block', bg: '#FEF3C7', fg: '#854D0E' },
+        { id: '7002', name: 'Kavitha R', area: 'Automobile Block', bg: '#FCE7F3', fg: '#9D174D' },
+        { id: '7003', name: 'Ramesh Kumar', area: 'Bill Gates Block', bg: '#DBEAFE', fg: '#1E40AF' },
+        { id: '7004', name: 'Selvi M', area: 'Civil Block', bg: '#EDE9FE', fg: '#6D28D9' },
+        { id: '7005', name: 'Anitha S', area: 'Abdul Kalam Block', bg: '#DCFCE7', fg: '#166534' },
+        { id: '7006', name: 'Mani R', area: 'Anna Block', bg: '#FFEDD5', fg: '#9A3412' },
+        { id: '7007', name: 'Revathi K', area: 'Old Admin (CEO Office)', bg: '#DBEAFE', fg: '#1D4ED8' },
+        { id: '7008', name: 'Muthu S', area: 'New Admin (Principal Office)', bg: '#CCFBF1', fg: '#115E59' },
+        { id: '7009', name: 'Saravanan P', area: 'Health Center', bg: '#E0E7FF', fg: '#3730A3' },
+        { id: '7010', name: 'Latha V', area: 'Temple', bg: '#DBEAFE', fg: '#1D4ED8' },
+        { id: '7011', name: 'Padma P', area: 'Boys Hostel', bg: '#F3E8FF', fg: '#7E22CE' },
+        { id: '7012', name: 'Murugan V', area: 'Girls Hostel', bg: '#DCFCE7', fg: '#166534' },
+        // 7013–7041 (29 more Tamil Nadu staff evenly distributed)
+        { id: '7013', name: 'Meena T', area: 'VB Block' },
+        { id: '7014', name: 'Senthil K', area: 'VB Block' },
+        { id: '7015', name: 'Valli R', area: 'Automobile Block' },
+        { id: '7016', name: 'Karthik M', area: 'Automobile Block' },
+        { id: '7017', name: 'Chitra S', area: 'Bill Gates Block' },
+        { id: '7018', name: 'Balan P', area: 'Bill Gates Block' },
+        { id: '7019', name: 'Devi N', area: 'Civil Block' },
+        { id: '7020', name: 'Arun V', area: 'Civil Block' },
+        { id: '7021', name: 'Kalai K', area: 'Abdul Kalam Block' },
+        { id: '7022', name: 'Ravi D', area: 'Abdul Kalam Block' },
+        { id: '7023', name: 'Geetha B', area: 'Anna Block' },
+        { id: '7024', name: 'Suresh L', area: 'Anna Block' },
+        { id: '7025', name: 'Shanthi G', area: 'Old Admin (CEO Office)' },
+        { id: '7026', name: 'Palanisamy R', area: 'New Admin (Principal Office)' },
+        { id: '7027', name: 'Sumathi M', area: 'Health Center' },
+        { id: '7028', name: 'Velu S', area: 'Temple' },
+        { id: '7029', name: 'Jothi K', area: 'Boys Hostel' },
+        { id: '7030', name: 'Arjun P', area: 'Boys Hostel' },
+        { id: '7031', name: 'Radha V', area: 'Boys Hostel' },
+        { id: '7032', name: 'Mariappan T', area: 'Boys Hostel' },
+        { id: '7033', name: 'Malathi N', area: 'Girls Hostel' },
+        { id: '7034', name: 'Saranya R', area: 'Girls Hostel' },
+        { id: '7035', name: 'Kalaivani S', area: 'Girls Hostel' },
+        { id: '7036', name: 'Ganesh M', area: 'Girls Hostel' },
+        { id: '7037', name: 'Tamilselvi P', area: 'VB Block' },
+        { id: '7038', name: 'Nagaraj K', area: 'Automobile Block' },
+        { id: '7039', name: 'Pushpa L', area: 'Bill Gates Block' },
+        { id: '7040', name: 'Dinesh R', area: 'Boys Hostel' },
+        { id: '7041', name: 'Banu S', area: 'Girls Hostel' },
+      ];
+
+      const staff = rawStaff.map((s, idx) => {
+        const pal = PASTEL_COLORS[idx % PASTEL_COLORS.length];
+        return {
+          id: s.id,
+          name: s.name,
+          initials: makeInitials(s.name),
+          avatarBg: s.bg || pal.bg,
+          avatarColor: s.fg || pal.fg,
+          area: s.area,
+          tier: getTierForArea(s.area),
+          attendance: 'Present',
+          removed: false,
+          shift: '7:30 AM – 5:00 PM',
+          checkIn: '7:30 AM',
+          checkOut: '5:00 PM',
+          mobile: '98401 ' + String(24700 + (parseInt(s.id, 10) % 100)).padStart(5, '0'),
+          password: s.name.split(/\s+/)[0] + '@' + s.id,
+          coveringFor: [],
+          coveredBy: [],
+        };
+      });
+
+      // Helper to pick staff in an area
+      const staffByArea = (area, idx = 0) => {
+        const pool = staff.filter(p => p.area === area);
+        return pool.length ? pool[idx % pool.length].id : staff[0].id;
+      };
+
+      const tasks = [];
+      let tid = 1;
+      const addT = (obj) => {
+        tasks.push({
+          id: 't' + (tid++),
+          staffId: obj.staffId !== undefined ? obj.staffId : staffByArea(obj.area),
+          title: obj.title,
+          area: obj.area,
+          time: obj.time,
+          category: obj.category || 'General',
+          cycle: obj.cycle || null,
+          critical: !!obj.critical,
+          completion: obj.completion || 'Not completed',
+          verified: !!obj.verified,
+          notes: obj.notes || '',
+          verifiedAt: obj.verified ? '11:45 AM' : null,
+        });
+      };
+
+      // ---- 1. EXACT 2 AWAITING VERIFICATION TASKS (Completed + verified: false) ----
+      addT({ staffId: '7007', title: 'Water cooler refill', area: 'Old Admin (CEO Office)', time: '11:10 AM – 11:40 AM', category: 'Water Cooler', completion: 'Completed', verified: false });
+      addT({ staffId: '7010', title: 'Water cooler refill', area: 'Temple', time: '11:10 AM – 11:40 AM', category: 'Water Cooler', completion: 'Completed', verified: false });
+
+      // ---- 2. EXACT 5 NOT COMPLETED SCREENSHOT TASKS ----
+      addT({ staffId: null, title: 'Restroom cleaning - 3', area: 'VB Block', time: '1:00 PM – 1:30 PM', category: 'Restroom C3', cycle: 3, completion: 'Not completed' });
+      addT({ staffId: null, title: 'Restroom cleaning - 3', area: 'Abdul Kalam Block', time: '1:00 PM – 1:30 PM', category: 'Restroom C3', cycle: 3, completion: 'Not completed' });
+      addT({ staffId: null, title: 'Restroom cleaning - 3', area: 'Health Center', time: '1:00 PM – 1:30 PM', category: 'Restroom C3', cycle: 3, completion: 'Not completed' });
+      addT({ staffId: '7011', title: 'Veranda sweeping - 7 floors', area: 'Boys Hostel', time: '7:30 AM – 1:00 PM', category: 'Sweeping', completion: 'Not completed' });
+      addT({ staffId: '7012', title: 'Veranda sweeping - 7 floors', area: 'Girls Hostel', time: '7:30 AM – 1:00 PM', category: 'Sweeping', completion: 'Not completed' });
+
+      // ---- 3. REMAINING 37 RESTROOM CYCLE TASKS (Total 40 across 10 non-hostel areas) ----
+      // C1 (10 areas): all 10 Completed + Verified
+      NON_HOSTEL_AREAS.forEach(area => {
+        addT({ title: 'Restroom cleaning - 1', area, time: '8:40 AM – 9:10 AM', category: 'Restroom C1', cycle: 1, completion: 'Completed', verified: true });
+      });
+      // C2 (10 areas): all 10 Completed + Verified
+      NON_HOSTEL_AREAS.forEach(area => {
+        addT({ title: 'Restroom cleaning - 2', area, time: '10:30 AM – 11:00 AM', category: 'Restroom C2', cycle: 2, completion: 'Completed', verified: true });
+      });
+      // C3 (other 7 areas; 3 are unassigned above): all 7 Completed + Verified
+      NON_HOSTEL_AREAS.filter(a => !['VB Block', 'Abdul Kalam Block', 'Health Center'].includes(a)).forEach(area => {
+        addT({ title: 'Restroom cleaning - 3', area, time: '1:00 PM – 1:30 PM', category: 'Restroom C3', cycle: 3, completion: 'Completed', verified: true });
+      });
+      // C4 (10 areas): all 10 Not completed
+      NON_HOSTEL_AREAS.forEach(area => {
+        addT({ title: 'Restroom cleaning - 4', area, time: '2:30 PM – 3:00 PM', category: 'Restroom C4', cycle: 4, completion: 'Not completed' });
+      });
+
+      // ---- 4. CRITICAL < 8:45 AM TASKS (4 tasks, all Completed + Verified) ----
+      addT({ staffId: '7001', title: 'Sweep front road', area: 'VB Block', time: '7:30 AM – 8:45 AM', category: 'Sweeping', critical: true, completion: 'Completed', verified: true });
+      addT({ staffId: '7002', title: 'Fill water coolers', area: 'Automobile Block', time: '7:30 AM – 8:45 AM', category: 'Water Cooler', critical: true, completion: 'Completed', verified: true });
+      addT({ staffId: '7003', title: 'Sweep coaching/retest classrooms', area: 'Bill Gates Block', time: '7:30 AM – 8:45 AM', category: 'Sweeping', critical: true, completion: 'Completed', verified: true });
+      addT({ staffId: '7004', title: 'Sweep staff rooms', area: 'Civil Block', time: '7:30 AM – 8:45 AM', category: 'Sweeping', critical: true, completion: 'Completed', verified: true });
+
+      // ---- 5. HOSTEL DAILY RESTROOM CLEANING (2 tasks, Completed + Verified) ----
+      addT({ staffId: '7029', title: 'Hostel restroom cleaning (Daily)', area: 'Boys Hostel', time: 'Daily (Once a Day)', category: 'Hostel Restroom', completion: 'Completed', verified: true });
+      addT({ staffId: '7033', title: 'Hostel restroom cleaning (Daily)', area: 'Girls Hostel', time: 'Daily (Once a Day)', category: 'Hostel Restroom', completion: 'Completed', verified: true });
+
+      // ---- 6. WATER COOLER REFILLS (After Break: 9 Completed+Verified; Afternoon: 12 Not completed) ----
+      const academicAndOther = NON_HOSTEL_AREAS;
+      academicAndOther.slice(0, 9).forEach(area => {
+        addT({ title: 'Water cooler refill (After Break)', area, time: 'After Break', category: 'Water Cooler', completion: 'Completed', verified: true });
+      });
+      // Now we have: 10 + 10 + 7 + 4 + 2 + 9 = 42 Completed+Verified! Exact!
+      // And 2 Completed+Awaiting = 44 Completed!
+      // Remaining Not completed needed to reach 88 total: 44 - (5 + 10) = 29 Not completed tasks.
+
+      // Afternoon water cooler refills (10 tasks)
+      NON_HOSTEL_AREAS.forEach(area => {
+        addT({ title: 'Water cooler refill (Afternoon)', area, time: 'Lunch & Afternoon', category: 'Water Cooler', completion: 'Not completed' });
+      });
+      // Classroom sweeping 3:30 PM – 5:00 PM (12 tasks across academic blocks)
+      const academicAreas = FACILITY_TIERS[0].areas;
+      academicAreas.forEach(area => {
+        addT({ title: 'Classroom sweeping (East wing)', area, time: '3:30 PM – 5:00 PM', category: 'Sweeping', completion: 'Not completed' });
+        addT({ title: 'Classroom sweeping (West wing)', area, time: '3:30 PM – 5:00 PM', category: 'Sweeping', completion: 'Not completed' });
+      });
+      // Hostel water dispensers + Warden directives (7 tasks => 10 + 12 + 7 = 29)
+      addT({ staffId: '7030', title: 'Refill water dispensers (Floors 1–4)', area: 'Boys Hostel', time: 'Morning – 1:00 PM', category: 'Water Cooler', completion: 'Not completed' });
+      addT({ staffId: '7031', title: 'Refill water dispensers (Floors 5–7)', area: 'Boys Hostel', time: 'Morning – 1:00 PM', category: 'Water Cooler', completion: 'Not completed' });
+      addT({ staffId: '7034', title: 'Refill water dispensers (Floors 1–4)', area: 'Girls Hostel', time: 'Morning – 1:00 PM', category: 'Water Cooler', completion: 'Not completed' });
+      addT({ staffId: '7035', title: 'Refill water dispensers (Floors 5–7)', area: 'Girls Hostel', time: 'Morning – 1:00 PM', category: 'Water Cooler', completion: 'Not completed' });
+      addT({ staffId: '7032', title: 'Warden directive: Arrange dining hall tables', area: 'Boys Hostel', time: 'Post-Lunch – 5:00 PM', category: 'Warden Directive', completion: 'Not completed' });
+      addT({ staffId: '7036', title: 'Warden directive: Courtyard debris clearance', area: 'Girls Hostel', time: 'Post-Lunch – 5:00 PM', category: 'Warden Directive', completion: 'Not completed' });
+      addT({ staffId: '7040', title: 'Post-lunch ad-hoc corridor inspection', area: 'Boys Hostel', time: 'Post-Lunch – 5:00 PM', category: 'Warden Directive', completion: 'Not completed' });
+
+      return {
+        date: '2026-12-22',
+        staff,
+        tasks,
+        rotationStart: '2026-11-19',
+        rotationLog: 'Last evaluated & rotated on 19-11-2026 (90-day cycle)',
+        monthlyTasks: [],
+      };
+    }
+
+    let state = loadState();
+    let rosterViewMode = 'roster'; // 'roster' | 'queue'
+    let activeTierFilter = 'all';
+    let currentModalStaffId = null;
+    let leaveModalStaffId = null;
+    let editingTaskIdInline = null;
+
+    // Safely load saved state from localStorage or fall back to the default seed data
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.staff) && Array.isArray(parsed.tasks) && parsed.date) {
+            if (!Array.isArray(parsed.monthlyTasks)) parsed.monthlyTasks = [];
+            if (!parsed.rotationStart) parsed.rotationStart = '2026-11-19';
+            if (!parsed.rotationLog) parsed.rotationLog = 'Last evaluated & rotated on 19-11-2026 (90-day cycle)';
+            parsed.staff.forEach(p => {
+              if (p.mobile === undefined) p.mobile = '98401 ' + String(24700 + (parseInt(p.id, 10) % 100)).padStart(5, '0');
+              if (p.password === undefined) p.password = (p.name || 'Staff').split(/\s+/)[0] + '@' + p.id;
+            });
+            return parsed;
+          }
+        }
+      } catch (e) {
+        console.warn('Unable to load saved state; restoring default seed.', e);
+      }
+      return buildSeedState();
+    }
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    function resetDemoData() {
+      localStorage.removeItem(STORAGE_KEY);
+      state = buildSeedState();
+      clearFilters();
+      renderAll();
+      closeProfilePopover();
+      showToast('Demo data reset to 41 staff & 88 tasks');
+    }
+
+    /* =====================================================================
+       DATE & SUNDAY OPERATIONS MODE
+       ===================================================================== */
+    function isSunday(isoDate) {
+      const [y, m, d] = isoDate.split('-').map(Number);
+      return new Date(y, m - 1, d).getDay() === 0;
+    }
+
+    function formatDDMMYYYY(isoDate) {
+      const [y, m, d] = isoDate.split('-');
+      return `${d}-${m}-${y}`;
+    }
+
+    function formatHeroSubtitle(isoDate) {
+      const [y, m, d] = isoDate.split('-').map(Number);
+      const dt = new Date(y, m - 1, d);
+      return `Housekeeping · ${dt.toLocaleDateString('en-US', { weekday: 'long' })}, ${dt.toLocaleDateString('en-US', { month: 'short' })} ${d}`;
+    }
+
+    function stepDate(delta) {
+      const [y, m, d] = state.date.split('-').map(Number);
+      const dt = new Date(y, m - 1, d);
+      dt.setDate(dt.getDate() + delta);
+      state.date = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+      syncBiometricAttendance();
+      saveState();
+      renderAll();
+    }
+
+    function setDate(iso) {
+      if (!iso) return;
+      state.date = iso;
+      syncBiometricAttendance();
+      saveState();
+      renderAll();
+    }
+
+    /* =====================================================================
+       AUTOMATIC BIOMETRIC ATTENDANCE SYNC (NO MANUAL OVERRIDE)
+       ===================================================================== */
+    function syncBiometricAttendance() {
+      const dateSeed = state.date.split('-').reduce((acc, part) => acc + parseInt(part, 10), 0);
+      state.staff.forEach(p => {
+        if (p.removed) return;
+        // Default seed date 2026-12-22 has all 41 staff punched in Present via biometric;
+        // other dates automatically reflect simulated biometric punch-in/absence logs.
+        let isAbsent = false;
+        if (state.date !== '2026-12-22') {
+          const idNum = parseInt(p.id, 10) || 7000;
+          isAbsent = ((idNum + dateSeed) % 19 === 0);
+        }
+        const nextAtt = isAbsent ? 'Absent' : 'Present';
+        if (p.attendance !== nextAtt) {
+          p.attendance = nextAtt;
+          if (nextAtt === 'Present') {
+            p.coveredBy.forEach(cid => {
+              const c = state.staff.find(x => x.id === cid);
+              if (c) c.coveringFor = c.coveringFor.filter(x => x !== p.id);
+            });
+            p.coveredBy = [];
+          }
+        }
+      });
+    }
+
+    function renderDateAndSunday() {
+      document.getElementById('dateDisplay').textContent = formatDDMMYYYY(state.date);
+      document.getElementById('nativeDatePicker').value = state.date;
+      document.getElementById('heroSubtitle').textContent = formatHeroSubtitle(state.date);
+      document.getElementById('sundayBanner').classList.toggle('hidden', !isSunday(state.date));
+    }
+
+    /* =====================================================================
+       KPI CALCULATIONS (100% REAL DATA — NO DRIFT)
+       ===================================================================== */
+    let prevKpi = {};
+    function bump(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.remove('kpi-bump');
+      void el.offsetWidth;
+      el.classList.add('kpi-bump');
+    }
+
+    function renderKPIs() {
+      const totalTasks = state.tasks.length;
+      const completed = state.tasks.filter(t => t.completion === 'Completed').length;
+      const remaining = totalTasks - completed;
+      const pct = totalTasks ? Math.round((completed / totalTasks) * 100) : 0;
+
+      const awaiting = state.tasks.filter(t => t.completion === 'Completed' && !t.verified).length;
+      const verified = state.tasks.filter(t => t.completion === 'Completed' && t.verified).length;
+      const unassigned = state.tasks.filter(t => !t.staffId).length;
+
+      const critTasks = state.tasks.filter(t => t.critical);
+      const critDone = critTasks.filter(t => t.completion === 'Completed').length;
+
+      const activeStaff = state.staff.filter(p => !p.removed);
+      const present = activeStaff.filter(p => p.attendance === 'Present').length;
+      const absent = activeStaff.filter(p => p.attendance === 'Absent').length;
+      const sun = isSunday(state.date);
+      const hostelPresent = activeStaff.filter(p => p.tier === 'Hostel' && p.attendance === 'Present').length;
+      const hostelTotal = activeStaff.filter(p => p.tier === 'Hostel').length;
+
+      document.getElementById('kpiCompleted').textContent = completed;
+      document.getElementById('kpiTotalTasks').textContent = totalTasks;
+      document.getElementById('kpiRemaining').textContent = remaining;
+      document.getElementById('kpiPct').textContent = `${pct}%`;
+      document.getElementById('kpiCritical').textContent = `${critDone}/${critTasks.length}`;
+
+      const circ = 2 * Math.PI * 29;
+      document.getElementById('kpiRing').style.strokeDashoffset = (circ * (1 - pct / 100)).toFixed(2);
+
+      if (sun) {
+        document.getElementById('kpiPresent').textContent = hostelPresent;
+        document.getElementById('kpiTotalStaff').textContent = hostelTotal;
+        document.getElementById('kpiAttSub').textContent = 'Hostel 7-day team active (Sunday)';
+      } else {
+        document.getElementById('kpiPresent').textContent = present;
+        document.getElementById('kpiTotalStaff').textContent = activeStaff.length;
+        const coveredCount = activeStaff.filter(p => p.attendance === 'Absent' && p.coveredBy.length > 0).length;
+        document.getElementById('kpiAttSub').textContent = absent > 0 ? `${absent} absent · ${coveredCount} covered` : '0 absent';
+      }
+
+      document.getElementById('kpiAwaiting').textContent = awaiting;
+      document.getElementById('kpiVerified').textContent = verified;
+
+      // Update view mode counts & alert strip
+      document.getElementById('modeStaffCount').textContent = activeStaff.length;
+      document.getElementById('modeTaskCount').textContent = totalTasks;
+      document.getElementById('alertAwaitingText').textContent = `${awaiting} Awaiting Verification`;
+      document.getElementById('alertUnassignedText').textContent = `${unassigned} Unassigned Task${unassigned === 1 ? '' : 's'}`;
+      const navUn = document.getElementById('navUnassignedCount');
+      if (navUn) navUn.textContent = unassigned;
+      document.getElementById('alertCriticalText').textContent = `Critical <8:45 AM: ${critDone}/${critTasks.length}`;
+
+      const covBtn = document.getElementById('alertCoverageBtn');
+      const covTxt = document.getElementById('alertCoverageText');
+      if (absent > 0) {
+        covBtn.classList.remove('hidden');
+        covTxt.textContent = `${absent} Absent · Leave Coverage`;
+      } else {
+        covBtn.classList.add('hidden');
+      }
+
+      if (prevKpi.completed !== undefined) {
+        if (prevKpi.completed !== completed || prevKpi.totalTasks !== totalTasks) bump('kpiCompletedWrap');
+        if (prevKpi.present !== present || prevKpi.absent !== absent) bump('kpiAttendanceWrap');
+        if (prevKpi.awaiting !== awaiting) bump('kpiAwaitingWrap');
+      }
+      prevKpi = { completed, totalTasks, present, absent, awaiting };
+    }
+
+    /* =====================================================================
+       FILTERS & TIER CHIPS
+       ===================================================================== */
+    function populateAreaDropdowns() {
+      const grouped = FACILITY_TIERS.map(t =>
+        `<optgroup label="${t.label}">${t.areas.map(a => `<option value="${escapeHtml(a)}">${escapeHtml(a)}</option>`).join('')}</optgroup>`
+      ).join('');
+      const fArea = document.getElementById('filterArea');
+      const prev = fArea.value;
+      fArea.innerHTML = `<option value="all">All 12 areas</option>` + grouped;
+      if (prev) fArea.value = prev;
+
+      document.getElementById('ntArea').innerHTML = grouped;
+    }
+
+    function renderTierChips() {
+      const activeStaff = state.staff.filter(p => !p.removed);
+      const chips = [
+        { id: 'all', label: `All (${activeStaff.length})` },
+        { id: 'Academic', label: `Academic (6)` },
+        { id: 'Admin', label: `Admin (2)` },
+        { id: 'Hostel', label: `Hostels (2)` },
+        { id: 'Other', label: `Other (2)` },
+      ];
+      document.getElementById('tierChipBar').innerHTML = chips.map(c => `
+        <button onclick="filterByTier('${c.id}')" class="px-3 py-1.5 rounded-full text-xs font-bold border shrink-0 transition-all active:scale-95 ${
+          activeTierFilter === c.id
+            ? 'bg-brand text-white border-brand shadow-sm'
+            : 'bg-white text-muted border-brand-border hover:text-ink hover:bg-brand-soft/50'
+        }">${c.label}</button>
+      `).join('');
+    }
+
+    function filterByTier(tier) {
+      activeTierFilter = tier;
+      renderTierChips();
+      applyFilters();
+    }
+
+    function filterByArea(area) {
+      activeTierFilter = 'all';
+      document.getElementById('filterArea').value = area;
+      renderTierChips();
+      applyFilters();
+      scrollToSection('rosterSection');
+    }
+
+    function quickFilterStatus(status) {
+      document.getElementById('filterStatus').value = status;
+      if (status === 'Unassigned') setRosterViewMode('queue');
+      applyFilters();
+      scrollToSection('rosterSection');
+    }
+
+    function clearFilters() {
+      activeTierFilter = 'all';
+      document.getElementById('searchInput').value = '';
+      document.getElementById('filterArea').value = 'all';
+      document.getElementById('filterAttendance').value = 'all';
+      document.getElementById('filterStatus').value = 'all';
+      renderTierChips();
+      applyFilters();
+    }
+
+    function setRosterViewMode(mode) {
+      rosterViewMode = mode;
+      const rBtn = document.getElementById('viewRosterBtn');
+      const qBtn = document.getElementById('viewQueueBtn');
+      const rCont = document.getElementById('rosterViewContainer');
+      const qCont = document.getElementById('queueViewContainer');
+
+      if (mode === 'roster') {
+        rBtn.className = 'px-3 py-1 rounded-lg text-xs font-bold bg-white text-brand shadow-sm transition-all';
+        qBtn.className = 'px-3 py-1 rounded-lg text-xs font-semibold text-muted hover:text-ink transition-all';
+        rCont.classList.remove('hidden');
+        qCont.classList.add('hidden');
+      } else {
+        qBtn.className = 'px-3 py-1 rounded-lg text-xs font-bold bg-white text-brand shadow-sm transition-all';
+        rBtn.className = 'px-3 py-1 rounded-lg text-xs font-semibold text-muted hover:text-ink transition-all';
+        qCont.classList.remove('hidden');
+        rCont.classList.add('hidden');
+      }
+      applyFilters();
+    }
+
+    function getFilteredStaff() {
+      const q = document.getElementById('searchInput').value.trim().toLowerCase();
+      const area = document.getElementById('filterArea').value;
+      const att = document.getElementById('filterAttendance').value;
+      const status = document.getElementById('filterStatus').value;
+
+      return state.staff.filter(p => {
+        if (att === 'Removed' && !p.removed) return false;
+        if (att === 'Present' && (p.removed || p.attendance !== 'Present')) return false;
+        if (att === 'Absent' && (p.removed || p.attendance !== 'Absent')) return false;
+        if (att === 'all' && p.removed) return false;
+        if (activeTierFilter !== 'all' && p.tier !== activeTierFilter) return false;
+        if (area !== 'all' && p.area !== area) return false;
+
+        const pt = state.tasks.filter(t => t.staffId === p.id);
+        if (q) {
+          const hitP = p.name.toLowerCase().includes(q) || p.id.includes(q) || p.area.toLowerCase().includes(q);
+          const hitT = pt.some(t => t.title.toLowerCase().includes(q) || t.area.toLowerCase().includes(q));
+          if (!hitP && !hitT) return false;
+        }
+        if (status !== 'all') {
+          if (status === 'Awaiting verification' && !pt.some(t => t.completion === 'Completed' && !t.verified)) return false;
+          if (status === 'Completed' && !pt.some(t => t.completion === 'Completed')) return false;
+          if (status === 'Not completed' && !pt.some(t => t.completion === 'Not completed')) return false;
+          if (status === 'Critical' && !pt.some(t => t.critical)) return false;
+          if (status === 'Warden' && !pt.some(t => t.category === 'Warden Directive')) return false;
+          if (status === 'Unassigned') return false;
+        }
+        return true;
+      });
+    }
+
+    function getFilteredTasks() {
+      const q = document.getElementById('searchInput').value.trim().toLowerCase();
+      const area = document.getElementById('filterArea').value;
+      const status = document.getElementById('filterStatus').value;
+
+      return state.tasks.filter(t => {
+        const tier = getTierForArea(t.area);
+        if (activeTierFilter !== 'all' && tier !== activeTierFilter) return false;
+        if (area !== 'all' && t.area !== area) return false;
+        const staff = t.staffId ? state.staff.find(p => p.id === t.staffId) : null;
+        if (q) {
+          const hitT = t.title.toLowerCase().includes(q) || t.area.toLowerCase().includes(q);
+          const hitS = staff && (staff.name.toLowerCase().includes(q) || staff.id.includes(q));
+          if (!hitT && !hitS) return false;
+        }
+        if (status === 'Awaiting verification' && !(t.completion === 'Completed' && !t.verified)) return false;
+        if (status === 'Unassigned' && t.staffId !== null) return false;
+        if (status === 'Critical' && !t.critical) return false;
+        if (status === 'Completed' && t.completion !== 'Completed') return false;
+        if (status === 'Not completed' && t.completion !== 'Not completed') return false;
+        if (status === 'Warden' && t.category !== 'Warden Directive') return false;
+        return true;
+      });
+    }
+
+    function applyFilters() {
+      if (rosterViewMode === 'roster') renderRoster();
+      else renderQueue();
+    }
+
+    /* =====================================================================
+       RENDER DAILY ROSTER (STRICTLY NO TIME COLUMN!)
+       ===================================================================== */
+    function taskSummaryPill(pt) {
+      if (!pt.length) return { text: 'No tasks', cls: 'bg-slate-100 text-slate-600 border-slate-200', dot: false };
+      const awaiting = pt.filter(t => t.completion === 'Completed' && !t.verified).length;
+      const left = pt.filter(t => t.completion !== 'Completed').length;
+      const done = pt.filter(t => t.completion === 'Completed').length;
+      if (awaiting > 0) return { text: `${awaiting} awaiting verify`, cls: 'bg-brand-soft text-brand border-brand-roseborder', dot: true };
+      if (left > 0) return { text: `${done} done · ${left} left`, cls: 'bg-amber-50 text-amber-800 border-amber-200', dot: false };
+      return { text: `All verified ✓`, cls: 'bg-emerald-50 text-emerald-800 border-emerald-200', dot: false };
+    }
+
+    function renderRoster() {
+      const list = getFilteredStaff();
+      const sun = isSunday(state.date);
+      const tbody = document.getElementById('rosterTableBody');
+      const mob = document.getElementById('rosterMobileList');
+      const empty = document.getElementById('rosterEmptyState');
+
+      document.getElementById('rosterFooterCount').textContent = `Showing ${list.length} of ${state.staff.filter(p => !p.removed).length} staff`;
+
+      if (!list.length) {
+        tbody.innerHTML = '';
+        mob.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+
+      tbody.innerHTML = list.map(p => {
+        const pt = state.tasks.filter(t => t.staffId === p.id);
+        const sum = taskSummaryPill(pt);
+        const isOff = sun && p.tier !== 'Hostel';
+        const attCls = p.attendance === 'Present' ? 'bg-emerald-50 text-emerald-800 border-emerald-200' : 'bg-rose-50 text-rose-700 border-rose-200';
+        const covBadges = [
+          ...p.coveringFor.map(cid => {
+            const c = state.staff.find(x => x.id === cid);
+            return c ? `<span class="px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 border border-indigo-200 text-[10px] font-bold">Covering ${escapeHtml(c.name.split(' ')[0])}</span>` : '';
+          }),
+          ...p.coveredBy.map(cid => {
+            const c = state.staff.find(x => x.id === cid);
+            return c ? `<span class="px-1.5 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200 text-[10px] font-bold">Covered by ${escapeHtml(c.name.split(' ')[0])}</span>` : '';
+          })
+        ].join('');
+
+        return `
+          <tr onclick="openStaffModal('${p.id}')" class="group cursor-pointer hover:bg-[#FAF7F8] transition-colors ${p.removed || isOff ? 'opacity-65' : ''}">
+            <td class="py-3.5 pl-6 pr-4">
+              <div class="flex items-center gap-3.5">
+                <div class="w-10 h-10 rounded-full flex items-center justify-center font-extrabold text-xs shrink-0 group-hover:scale-105 transition-transform" style="background:${p.avatarBg};color:${p.avatarColor}">${escapeHtml(p.initials)}</div>
+                <div class="min-w-0">
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="font-bold text-ink group-hover:text-brand transition-colors ${p.removed ? 'line-through' : ''}">${escapeHtml(p.name)}</span>
+                    <span class="text-[11px] font-medium text-muted">ID ${p.id}</span>
+                    ${isOff ? '<span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600 border border-slate-200">Weekly Off (Sunday)</span>' : ''}
+                  </div>
+                  <div class="mt-0.5 flex flex-wrap items-center gap-1.5">
+                    <span class="text-[11px] font-semibold text-muted">${escapeHtml(p.area)} · ${p.tier === 'Hostel' ? '7d' : 'Mon–Sat'}</span>
+                    ${covBadges}
+                  </div>
+                </div>
+              </div>
+            </td>
+            <td class="py-3.5 px-4">
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold border ${sum.cls}">
+                ${sum.dot ? '<span class="w-1.5 h-1.5 rounded-full bg-brand dot-pulse"></span>' : ''}
+                ${sum.text}
+              </span>
+            </td>
+            <td class="py-3.5 pl-4 pr-6 text-right" onclick="event.stopPropagation()">
+              <div class="inline-flex items-center justify-end gap-1.5">
+                <span class="inline-flex items-center gap-1.5 h-9 px-3 rounded-full text-xs font-bold border select-none ${attCls}" title="Synced automatically from Biometric">
+                  <span class="w-1.5 h-1.5 rounded-full ${p.attendance === 'Present' ? 'bg-emerald-600' : 'bg-rose-600'}"></span>
+                  <span>${p.attendance}</span>
+                  <span class="text-[10px] font-semibold opacity-70">· Biometric</span>
+                </span>
+                ${p.attendance === 'Absent' && !p.removed ? `<button onclick="openLeaveModal('${p.id}')" class="h-8 px-2.5 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200 text-[11px] font-bold hover:bg-indigo-100">Cover</button>` : ''}
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      mob.innerHTML = list.map(p => {
+        const pt = state.tasks.filter(t => t.staffId === p.id);
+        const sum = taskSummaryPill(pt);
+        const isOff = sun && p.tier !== 'Hostel';
+        const attCls = p.attendance === 'Present' ? 'bg-emerald-50 text-emerald-800 border-emerald-200' : 'bg-rose-50 text-rose-700 border-rose-200';
+        return `
+          <div class="p-4 space-y-3 ${isOff || p.removed ? 'opacity-70 bg-slate-50/50' : 'bg-white'}">
+            <div onclick="openStaffModal('${p.id}')" class="flex items-center justify-between gap-3 cursor-pointer">
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="w-11 h-11 rounded-full flex items-center justify-center font-extrabold text-sm shrink-0" style="background:${p.avatarBg};color:${p.avatarColor}">${escapeHtml(p.initials)}</div>
+                <div class="min-w-0">
+                  <p class="font-bold text-ink truncate">${escapeHtml(p.name)}</p>
+                  <p class="text-xs text-muted truncate">ID ${p.id} · ${escapeHtml(p.area)}</p>
+                </div>
+              </div>
+              <span class="w-8 h-8 rounded-full bg-slate-100 text-muted flex items-center justify-center shrink-0">›</span>
+            </div>
+            <button onclick="openStaffModal('${p.id}')" class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold border ${sum.cls}">
+              <span class="flex items-center gap-1.5">${sum.dot ? '<span class="w-1.5 h-1.5 rounded-full bg-brand dot-pulse"></span>' : ''}${sum.text}</span>
+              <span>${isOff ? 'Sunday Off' : 'Tap to view ›'}</span>
+            </button>
+            <div class="flex items-center gap-2">
+              <div class="flex-1 h-10 px-3 rounded-xl text-xs font-bold border flex items-center justify-center gap-1.5 select-none ${attCls}" title="Synced automatically from Biometric">
+                <span class="w-1.5 h-1.5 rounded-full ${p.attendance === 'Present' ? 'bg-emerald-600' : 'bg-rose-600'}"></span>
+                <span>${p.attendance} · Biometric</span>
+              </div>
+              ${p.attendance === 'Absent' && !p.removed ? `<button onclick="openLeaveModal('${p.id}')" class="h-10 px-3 rounded-xl bg-indigo-50 text-indigo-700 border border-indigo-200 text-xs font-bold hover:bg-indigo-100">Cover</button>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    /* =====================================================================
+       RENDER ALL TASKS QUEUE (88)
+       ===================================================================== */
+    function renderQueue() {
+      const list = getFilteredTasks();
+      const tbody = document.getElementById('queueTableBody');
+      const mob = document.getElementById('queueMobileList');
+      const empty = document.getElementById('rosterEmptyState');
+
+      document.getElementById('rosterFooterCount').textContent = `Showing ${list.length} of ${state.tasks.length} tasks`;
+      if (!list.length) {
+        tbody.innerHTML = ''; mob.innerHTML = ''; empty.classList.remove('hidden'); return;
+      }
+      empty.classList.add('hidden');
+
+      const vBtn = t => {
+        if (t.completion !== 'Completed') return `<button disabled class="h-9 px-3 rounded-xl text-xs font-bold bg-slate-100 text-slate-400 border border-slate-200 cursor-not-allowed">✓ Verification</button>`;
+        if (t.verified) return `<button onclick="toggleVerify('${t.id}')" class="h-9 px-3 rounded-xl text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-200 animate-pop">✓ Verified</button>`;
+        return `<button onclick="toggleVerify('${t.id}')" class="h-9 px-3 rounded-xl text-xs font-bold bg-brand hover:bg-brand-hover text-white shadow-sm animate-pop">✓ Verification</button>`;
+      };
+
+      tbody.innerHTML = list.map(t => {
+        const s = t.staffId ? state.staff.find(p => p.id === t.staffId) : null;
+        const cCls = t.completion === 'Completed' ? 'bg-emerald-50 text-emerald-800 border-emerald-200' : 'bg-amber-50 text-amber-800 border-amber-200';
+        return `
+          <tr class="hover:bg-[#FAF7F8] transition-colors">
+            <td class="py-3 pl-6 pr-4">
+              ${s
+                ? `<button onclick="openStaffModal('${s.id}')" class="flex items-center gap-2.5 text-left group">
+                     <div class="w-8 h-8 rounded-full flex items-center justify-center font-bold text-[11px] shrink-0" style="background:${s.avatarBg};color:${s.avatarColor}">${s.initials}</div>
+                     <div><p class="font-bold text-ink group-hover:text-brand text-xs">${escapeHtml(s.name)}</p><p class="text-[11px] text-muted">ID ${s.id}</p></div>
+                   </button>`
+                : `<button onclick="openQuickAssignModal('${t.id}')" class="h-8 px-3 rounded-full text-xs font-bold bg-brand-soft text-brand border border-brand-roseborder hover:bg-brand-tint">+ Assign</button>`}
+            </td>
+            <td class="py-3 px-4">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="font-bold text-ink text-xs sm:text-sm">${escapeHtml(t.title)}</span>
+                ${t.critical ? '<span class="px-1.5 py-0.5 rounded bg-rose-100 text-rose-800 text-[10px] font-bold">CRITICAL &lt;8:45</span>' : ''}
+                ${t.category === 'Warden Directive' ? '<span class="px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-800 text-[10px] font-bold">Warden</span>' : ''}
+              </div>
+              <p class="text-xs text-muted mt-0.5">${escapeHtml(t.area)} · ${escapeHtml(t.time)}</p>
+            </td>
+            <td class="py-3 px-4">
+              <select onchange="updateTaskCompletion('${t.id}', this.value)" class="h-9 pl-3 rounded-full text-xs font-bold border status-select cursor-pointer ${cCls}">
+                <option value="Completed" ${t.completion === 'Completed' ? 'selected' : ''}>Completed</option>
+                <option value="Not completed" ${t.completion === 'Not completed' ? 'selected' : ''}>Not completed</option>
+              </select>
+            </td>
+            <td class="py-3 pl-4 pr-6 text-right">${vBtn(t)}</td>
+          </tr>
+        `;
+      }).join('');
+
+      mob.innerHTML = list.map(t => {
+        const s = t.staffId ? state.staff.find(p => p.id === t.staffId) : null;
+        const cCls = t.completion === 'Completed' ? 'bg-emerald-50 text-emerald-800 border-emerald-200' : 'bg-amber-50 text-amber-800 border-amber-200';
+        return `
+          <div class="p-4 space-y-2.5 bg-white">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <p class="font-bold text-ink text-sm">${escapeHtml(t.title)}</p>
+                <p class="text-xs text-muted">${escapeHtml(t.area)} · ${escapeHtml(t.time)}</p>
+              </div>
+              ${s ? `<span class="text-[11px] font-bold text-brand bg-brand-soft px-2 py-0.5 rounded-full shrink-0">${escapeHtml(s.name.split(' ')[0])}</span>`
+                  : `<button onclick="openQuickAssignModal('${t.id}')" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-brand-soft text-brand border border-brand-roseborder shrink-0">+ Assign</button>`}
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <select onchange="updateTaskCompletion('${t.id}', this.value)" class="h-10 pl-3 rounded-xl text-xs font-bold border status-select ${cCls}">
+                <option value="Completed" ${t.completion === 'Completed' ? 'selected' : ''}>Completed</option>
+                <option value="Not completed" ${t.completion === 'Not completed' ? 'selected' : ''}>Not completed</option>
+              </select>
+              ${vBtn(t)}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+
+    /* =====================================================================
+       REMOVE/RESTORE & LEAVE COVERAGE MODAL
+       ===================================================================== */
+
+    function removeStaff(id) {
+      const p = state.staff.find(x => x.id === id);
+      if (!p) return;
+      p.removed = true;
+      saveState();
+      renderAll();
+      showToast(`${p.name} removed`, { label: 'Undo', onClick: () => restoreStaff(id) });
+    }
+
+    function restoreStaff(id) {
+      const p = state.staff.find(x => x.id === id);
+      if (!p) return;
+      p.removed = false;
+      saveState();
+      renderAll();
+      showToast(`${p.name} restored`);
+    }
+
+    function openLeaveModal(staffId) {
+      const p = state.staff.find(x => x.id === staffId);
+      if (!p) return;
+      leaveModalStaffId = staffId;
+      const incomplete = state.tasks.filter(t => t.staffId === staffId && t.completion !== 'Completed');
+      document.getElementById('leaveSubtitle').textContent = `Assign cover for ${p.name} (ID ${p.id})`;
+      document.getElementById('leaveAbsentInfo').innerHTML = `<strong>${escapeHtml(p.name)}</strong> is marked Absent. Zone: <strong>${escapeHtml(p.area)}</strong> · <strong>${incomplete.length}</strong> incomplete task(s) to split &amp; absorb for zero downtime.`;
+
+      const cands = state.staff
+        .filter(x => !x.removed && x.attendance === 'Present' && x.id !== staffId)
+        .sort((a, b) => (a.area === p.area ? -1 : b.area === p.area ? 1 : a.tier === p.tier ? -1 : 1));
+
+      document.getElementById('leaveCandidatesList').innerHTML = cands.map(c => `
+        <label class="flex items-center justify-between gap-2 p-2.5 rounded-xl border border-slate-100 hover:bg-brand-soft/60 cursor-pointer">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <input type="checkbox" class="leave-cand-cb rounded text-brand focus:ring-brand" value="${c.id}" ${p.coveredBy.includes(c.id) ? 'checked' : ''} />
+            <div class="w-7 h-7 rounded-full flex items-center justify-center text-[10px] font-bold shrink-0" style="background:${c.avatarBg};color:${c.avatarColor}">${c.initials}</div>
+            <div class="min-w-0">
+              <p class="text-xs font-bold text-ink truncate">${escapeHtml(c.name)} <span class="text-muted font-medium">(${c.id})</span></p>
+              <p class="text-[10px] text-muted">${escapeHtml(c.area)}${c.area === p.area ? ' · Same zone' : ''}</p>
+            </div>
+          </div>
+        </label>
+      `).join('');
+
+      document.getElementById('leaveModalBackdrop').classList.add('open');
+    }
+
+    function closeLeaveModal() {
+      document.getElementById('leaveModalBackdrop').classList.remove('open');
+      leaveModalStaffId = null;
+    }
+
+    function applyLeaveCoverage() {
+      const p = state.staff.find(x => x.id === leaveModalStaffId);
+      if (!p) return;
+      const selectedIds = Array.from(document.querySelectorAll('.leave-cand-cb:checked')).map(cb => cb.value);
+      if (!selectedIds.length) { showToast('Select at least one covering staff member'); return; }
+
+      // Update badges
+      p.coveredBy.forEach(old => {
+        const os = state.staff.find(x => x.id === old);
+        if (os) os.coveringFor = os.coveringFor.filter(x => x !== p.id);
+      });
+      p.coveredBy = selectedIds;
+      selectedIds.forEach(cid => {
+        const c = state.staff.find(x => x.id === cid);
+        if (c && !c.coveringFor.includes(p.id)) c.coveringFor.push(p.id);
+      });
+
+      // Split incomplete tasks evenly across selected covering staff
+      const inc = state.tasks.filter(t => t.staffId === p.id && t.completion !== 'Completed');
+      inc.forEach((t, idx) => { t.staffId = selectedIds[idx % selectedIds.length]; });
+
+      saveState();
+      renderAll();
+      if (currentModalStaffId) renderStaffModal();
+      closeLeaveModal();
+      showToast(`Zone covered! Split ${inc.length} task(s) across ${selectedIds.length} staff`);
+    }
+
+    /* =====================================================================
+       SECOND POPUP PAGE: STAFF MODAL / BOTTOM SHEET
+       ===================================================================== */
+    function getCurrentModalStaff() {
+      return state.staff.find(p => p.id === currentModalStaffId) || null;
+    }
+
+    function openStaffModal(staffId) {
+      if (!state.staff.some(p => p.id === staffId)) return;
+      currentModalStaffId = staffId;
+      editingTaskIdInline = null;
+      renderStaffModal();
+      document.getElementById('staffModalBackdrop').classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeStaffModal() {
+      document.getElementById('staffModalBackdrop').classList.remove('open');
+      document.body.style.overflow = '';
+      currentModalStaffId = null;
+      editingTaskIdInline = null;
+    }
+
+    function switchModalStaff(dir) {
+      const list = getFilteredStaff().length ? getFilteredStaff() : state.staff;
+      const idx = list.findIndex(p => p.id === currentModalStaffId);
+      currentModalStaffId = list[(idx + dir + list.length) % list.length].id;
+      editingTaskIdInline = null;
+      renderStaffModal();
+    }
+
+    function renderStaffModal() {
+      const p = getCurrentModalStaff();
+      if (!p) return;
+      const av = document.getElementById('modalAvatar');
+      av.textContent = p.initials; av.style.background = p.avatarBg; av.style.color = p.avatarColor;
+      document.getElementById('modalStaffName').textContent = p.name;
+      document.getElementById('modalStaffId').textContent = `ID ${p.id}`;
+
+      // Coverage banner
+      const cb = document.getElementById('modalCoverageBanner');
+      if (p.attendance === 'Absent') {
+        cb.className = 'rounded-xl px-3 py-2 text-xs font-semibold bg-rose-50 border border-rose-200 text-rose-800 flex items-center justify-between';
+        cb.innerHTML = `<span>Marked Absent · ${p.coveredBy.length ? 'Covered by ' + p.coveredBy.length + ' staff' : 'No cover assigned yet'}</span><button onclick="openLeaveModal('${p.id}')" class="underline font-bold">Manage cover</button>`;
+      } else if (p.coveringFor.length) {
+        const names = p.coveringFor.map(id => state.staff.find(x => x.id === id)?.name).filter(Boolean).join(', ');
+        cb.className = 'rounded-xl px-3 py-2 text-xs font-semibold bg-indigo-50 border border-indigo-200 text-indigo-800';
+        cb.textContent = `Currently covering leave zone for: ${names}`;
+      } else {
+        cb.className = 'hidden';
+      }
+
+      const pt = state.tasks.filter(t => t.staffId === p.id);
+      const doneCnt = pt.filter(t => t.completion === 'Completed').length;
+      const awaitCnt = pt.filter(t => t.completion === 'Completed' && !t.verified).length;
+      const verCnt = pt.filter(t => t.completion === 'Completed' && t.verified).length;
+      document.getElementById('modalSumTotal').textContent = pt.length;
+      document.getElementById('modalSumDone').textContent = doneCnt;
+      document.getElementById('modalSumAwaiting').textContent = awaitCnt;
+      document.getElementById('modalSumVerified').textContent = verCnt;
+
+      const listEl = document.getElementById('modalTaskList');
+      listEl.innerHTML = pt.length ? pt.map(t => {
+        if (editingTaskIdInline === t.id) {
+          return `
+            <form onsubmit="saveInlineTaskEdit(event, '${t.id}')" class="rounded-2xl border border-brand/40 bg-brand-soft/40 p-3.5 space-y-2.5">
+              <input type="text" id="ieTitle" value="${escapeHtml(t.title)}" required class="w-full h-9 px-3 rounded-lg border border-brand-border text-xs font-bold bg-white" />
+              <div class="grid grid-cols-2 gap-2">
+                <input type="text" id="ieTime" value="${escapeHtml(t.time)}" required class="h-9 px-3 rounded-lg border border-brand-border text-xs bg-white" />
+                <select id="ieArea" class="h-9 px-2 rounded-lg border border-brand-border text-xs bg-white status-select">${ALL_AREAS.map(a => `<option ${a === t.area ? 'selected' : ''}>${escapeHtml(a)}</option>`).join('')}</select>
+              </div>
+              <div class="flex justify-end gap-2">
+                <button type="button" onclick="editingTaskIdInline=null;renderStaffModal()" class="h-8 px-3 rounded-lg border border-brand-border bg-white text-xs font-bold">Cancel</button>
+                <button type="submit" class="h-8 px-3 rounded-lg bg-brand text-white text-xs font-bold">Save</button>
+              </div>
+            </form>
+          `;
+        }
+        const cCls = t.completion === 'Completed' ? 'bg-emerald-50 text-emerald-800 border-emerald-200' : 'bg-amber-50 text-amber-800 border-amber-200';
+        const vBtn = t.completion !== 'Completed'
+          ? `<button disabled class="h-10 px-3 rounded-xl text-xs font-bold bg-slate-100 text-slate-400 border border-slate-200 cursor-not-allowed w-full">✓ Verification</button>`
+          : t.verified
+            ? `<button onclick="toggleVerify('${t.id}')" class="h-10 px-3 rounded-xl text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-200 w-full animate-pop">✓ Verified</button>`
+            : `<button onclick="toggleVerify('${t.id}')" class="h-10 px-3 rounded-xl text-xs font-bold bg-brand hover:bg-brand-hover text-white shadow-sm w-full animate-pop">✓ Verification</button>`;
+        return `
+          <div class="rounded-2xl border border-brand-border bg-white p-4 space-y-3">
+            <div>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="font-bold text-ink text-sm">${escapeHtml(t.title)}</span>
+                ${t.critical ? '<span class="px-1.5 py-0.5 rounded bg-rose-100 text-rose-800 text-[10px] font-bold">CRITICAL &lt;8:45</span>' : ''}
+                ${t.cycle ? `<span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 text-[10px] font-bold">Cycle ${t.cycle}</span>` : ''}
+                ${t.category === 'Warden Directive' ? '<span class="px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-800 text-[10px] font-bold">Warden</span>' : ''}
+                <button onclick="editingTaskIdInline='${t.id}';renderStaffModal()" class="p-1 text-slate-400 hover:text-brand" aria-label="Edit task">âœŽ</button>
+              </div>
+              <p class="text-xs text-muted mt-0.5">${escapeHtml(t.area)} · ${escapeHtml(t.time)}</p>
+              <button onclick="unassignTask('${t.id}')" class="mt-1 text-xs font-medium text-muted hover:text-rose-600">Unassign task</button>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5">
+              <select onchange="updateTaskCompletion('${t.id}', this.value)" class="h-10 pl-3 rounded-xl text-xs font-bold border status-select cursor-pointer w-full ${cCls}">
+                <option value="Completed" ${t.completion === 'Completed' ? 'selected' : ''}>Completed</option>
+                <option value="Not completed" ${t.completion === 'Not completed' ? 'selected' : ''}>Not completed</option>
+              </select>
+              ${vBtn}
+            </div>
+          </div>
+        `;
+      }).join('') : `<p class="text-center text-xs text-muted py-8 bg-[#FAF7F8] rounded-2xl border border-dashed border-brand-border">No tasks assigned yet. Use "+ New task" above or quick assign below.</p>`;
+
+      const un = state.tasks.filter(t => !t.staffId);
+      document.getElementById('modalQuickAssignSelect').innerHTML = un.length
+        ? `<option value="">Select an unassigned task (${un.length})...</option>` + un.map(t => `<option value="${t.id}">${escapeHtml(t.title)} — ${escapeHtml(t.area)}</option>`).join('')
+        : `<option value="">No unassigned tasks</option>`;
+    }
+
+    function saveInlineTaskEdit(e, id) {
+      e.preventDefault();
+      const t = state.tasks.find(x => x.id === id);
+      if (t) {
+        t.title = document.getElementById('ieTitle').value.trim();
+        t.time = document.getElementById('ieTime').value.trim();
+        t.area = document.getElementById('ieArea').value;
+      }
+      editingTaskIdInline = null;
+      saveState(); renderAll(); renderStaffModal();
+      showToast('Task updated');
+    }
+
+    function updateTaskCompletion(taskId, val) {
+      const t = state.tasks.find(x => x.id === taskId);
+      if (!t) return;
+      t.completion = val;
+      if (val !== 'Completed') { t.verified = false; t.verifiedAt = null; }
+      saveState(); renderAll();
+      if (currentModalStaffId) renderStaffModal();
+      showToast(`Task marked ${val}`);
+    }
+
+    function toggleVerify(taskId) {
+      const t = state.tasks.find(x => x.id === taskId);
+      if (!t || t.completion !== 'Completed') return;
+      t.verified = !t.verified;
+      t.verifiedAt = t.verified ? new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : null;
+      saveState(); renderAll();
+      if (currentModalStaffId) renderStaffModal();
+      showToast(t.verified ? 'Task verified!' : 'Verification removed');
+    }
+
+    function unassignTask(taskId) {
+      const t = state.tasks.find(x => x.id === taskId);
+      if (!t) return;
+      t.staffId = null; t.verified = false;
+      saveState(); renderAll();
+      if (currentModalStaffId) renderStaffModal();
+      showToast('Task moved to Unassigned');
+    }
+
+    function quickAssignToModalStaff() {
+      const tid = document.getElementById('modalQuickAssignSelect').value;
+      if (!tid || !currentModalStaffId) return;
+      const t = state.tasks.find(x => x.id === tid);
+      if (t) t.staffId = currentModalStaffId;
+      saveState(); renderAll(); renderStaffModal();
+      showToast('Task assigned!');
+    }
+
+    /* =====================================================================
+       QUICK ASSIGN UNASSIGNED MODAL
+       ===================================================================== */
+    function openQuickAssignModal(focusTaskId) {
+      const un = state.tasks.filter(t => !t.staffId);
+      const list = focusTaskId ? un.sort((a, b) => a.id === focusTaskId ? -1 : b.id === focusTaskId ? 1 : 0) : un;
+      const el = document.getElementById('quickAssignList');
+      if (!list.length) {
+        el.innerHTML = `<p class="text-center text-xs font-bold text-emerald-700 py-8">All tasks are assigned! Zero pending unassigned items.</p>`;
+      } else {
+        const active = state.staff.filter(p => !p.removed && p.attendance === 'Present');
+        el.innerHTML = list.map(t => `
+          <div class="rounded-xl border border-brand-border p-3 space-y-2 bg-[#FAF7F8]">
+            <div>
+              <p class="text-sm font-bold text-ink">${escapeHtml(t.title)}</p>
+              <p class="text-xs text-muted">${escapeHtml(t.area)} · ${escapeHtml(t.time)}</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <select id="qa_${t.id}" class="flex-1 h-9 px-2.5 rounded-lg border border-brand-border text-xs bg-white status-select">
+                ${active.map(p => `<option value="${p.id}" ${p.area === t.area ? 'selected' : ''}>${escapeHtml(p.name)} (${p.id}) · ${escapeHtml(p.area)}</option>`).join('')}
+              </select>
+              <button onclick="assignQuickTask('${t.id}')" class="h-9 px-3 rounded-lg bg-brand text-white text-xs font-bold">Assign</button>
+            </div>
+          </div>
+        `).join('');
+      }
+      document.getElementById('quickAssignModalBackdrop').classList.add('open');
+    }
+
+    function assignQuickTask(tid) {
+      const sel = document.getElementById('qa_' + tid);
+      const t = state.tasks.find(x => x.id === tid);
+      if (t && sel && sel.value) {
+        t.staffId = sel.value;
+        const s = state.staff.find(p => p.id === sel.value);
+        saveState(); renderAll(); openQuickAssignModal();
+        showToast(`Assigned to ${s ? s.name : 'staff'}`);
+      }
+    }
+
+    function closeQuickAssignModal() {
+      document.getElementById('quickAssignModalBackdrop').classList.remove('open');
+    }
+
+    /* =====================================================================
+       MANAGE STAFF PAGE & MODALS (FROM DASHBOARD 3)
+       ===================================================================== */
+    let currentView = 'overview';
+    let manageFilter = 'all';
+    let activeInfoStaffId = null;
+    let infoPasswordRevealed = false;
+    let activeEditStaffId = null;
+    let activeDeleteStaffId = null;
+
+    function navigateTo(view) {
+      currentView = view;
+      const ov = document.getElementById('top');
+      const mv = document.getElementById('viewManage');
+      const pillOv = document.getElementById('topRosterBtn');
+      const pillMv = document.getElementById('topManageBtn');
+
+      if (view === 'overview') {
+        ov.classList.remove('hidden');
+        mv.classList.add('hidden');
+        if (pillOv) pillOv.className = 'px-4 py-1.5 rounded-full text-sm font-semibold transition-all duration-200 bg-white text-brand shadow-sm';
+        if (pillMv) pillMv.className = 'px-4 py-1.5 rounded-full text-sm font-medium text-muted hover:text-ink transition-all duration-200';
+      } else {
+        ov.classList.add('hidden');
+        mv.classList.remove('hidden');
+        if (pillMv) pillMv.className = 'px-4 py-1.5 rounded-full text-sm font-semibold transition-all duration-200 bg-white text-brand shadow-sm';
+        if (pillOv) pillOv.className = 'px-4 py-1.5 rounded-full text-sm font-medium text-muted hover:text-ink transition-all duration-200';
+        renderManageStaff();
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function setManageFilter(f) {
+      manageFilter = f;
+      const map = { all: 'mFilterAll', active: 'mFilterActive', removed: 'mFilterRemoved' };
+      Object.entries(map).forEach(([k, id]) => {
+        document.getElementById(id).className = k === f
+          ? 'px-3 py-1 rounded-full text-xs font-bold bg-white text-brand shadow-sm transition'
+          : 'px-3 py-1 rounded-full text-xs font-medium text-muted hover:text-ink transition';
+      });
+      renderManageStaff();
+    }
+
+    function renderManageStaff() {
+      const container = document.getElementById('manageStaffContainer');
+      if (!container) return;
+      const activeCount = state.staff.filter(s => !s.removed).length;
+      const removedCount = state.staff.filter(s => s.removed).length;
+      document.getElementById('manageTotalCount').textContent = state.staff.length;
+      document.getElementById('manageActiveCount').textContent = activeCount;
+      document.getElementById('manageRemovedCount').textContent = removedCount;
+
+      const q = (document.getElementById('manageSearch')?.value || '').trim().toLowerCase();
+      const filtered = state.staff.filter(s => {
+        if (manageFilter === 'active' && s.removed) return false;
+        if (manageFilter === 'removed' && !s.removed) return false;
+        if (q) {
+          const hay = `${s.name} ${s.id} ${s.mobile || ''} ${s.area}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="py-12 px-6 text-center text-sm text-muted font-medium">No staff members found matching your search.</div>`;
+        return;
+      }
+
+      container.innerHTML = `
+        <table class="hidden md:table w-full text-left border-collapse">
+          <thead>
+            <tr class="border-b border-slate-100 bg-[#FAF7F8]">
+              <th class="py-3.5 px-5 text-[11px] font-bold uppercase tracking-wider text-muted">Name</th>
+              <th class="py-3.5 px-5 text-[11px] font-bold uppercase tracking-wider text-muted">Mobile Number</th>
+              <th class="py-3.5 px-5 text-[11px] font-bold uppercase tracking-wider text-muted">Status</th>
+              <th class="py-3.5 px-5 text-[11px] font-bold uppercase tracking-wider text-muted text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            ${filtered.map(s => `
+              <tr class="hover:bg-[#FAF7F8] transition">
+                <td class="py-3.5 px-5">
+                  <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-full flex items-center justify-center font-bold text-xs shrink-0" style="background:${s.avatarBg};color:${s.avatarColor}">
+                      ${escapeHtml(s.initials)}
+                    </div>
+                    <div class="min-w-0">
+                      <div class="flex items-center gap-1.5">
+                        <span class="text-sm font-bold text-ink truncate">${escapeHtml(s.name)}</span>
+                        <button
+                          onclick="openInfoPasswordModal('${s.id}')"
+                          title="View Staff Info & Password"
+                          aria-label="View info and password for ${escapeHtml(s.name)}"
+                          class="w-5 h-5 rounded-full bg-brand-soft hover:bg-brand-tint text-brand border border-brand-roseborder flex items-center justify-center text-[11px] font-bold transition active:scale-90 shrink-0"
+                        >i</button>
+                      </div>
+                      <p class="text-xs text-muted mt-0.5">ID ${s.id} · ${escapeHtml(s.area)} · ${s.tier === 'Hostel' ? '7 Days' : 'Mon–Sat'}</p>
+                    </div>
+                  </div>
+                </td>
+                <td class="py-3.5 px-5 text-sm font-medium tabular-nums ${s.mobile ? 'text-ink' : 'text-slate-400 italic'}">
+                  ${s.mobile ? '+91 ' + escapeHtml(s.mobile) : 'Not set'}
+                </td>
+                <td class="py-3.5 px-5">
+                  ${!s.removed
+                    ? '<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700"><span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>On Roster</span>'
+                    : '<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-rose-50 text-rose-700"><span class="w-1.5 h-1.5 rounded-full bg-rose-600"></span>Removed</span>'
+                  }
+                </td>
+                <td class="py-3.5 px-5">
+                  <div class="flex items-center justify-end gap-2">
+                    <button onclick="openEditStaffModal('${s.id}')" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-semibold text-ink bg-white hover:bg-slate-50 border border-brand-border transition active:scale-95">
+                      <svg class="w-3.5 h-3.5 text-muted" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
+                      Edit
+                    </button>
+                    <button onclick="handleManageAddClick('${s.id}')" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 transition active:scale-95">+ Add</button>
+                    <button onclick="handleManageRemoveClick('${s.id}')" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 transition active:scale-95">− Remove</button>
+                  </div>
+                </td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+
+        <div class="md:hidden divide-y divide-slate-100">
+          ${filtered.map(s => `
+            <div class="p-4 space-y-3">
+              <div class="flex items-start justify-between gap-2">
+                <div class="flex items-center gap-3 min-w-0">
+                  <div class="w-10 h-10 rounded-full flex items-center justify-center font-bold text-xs shrink-0" style="background:${s.avatarBg};color:${s.avatarColor}">
+                    ${escapeHtml(s.initials)}
+                  </div>
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-1.5">
+                      <span class="text-sm font-bold text-ink truncate">${escapeHtml(s.name)}</span>
+                      <button onclick="openInfoPasswordModal('${s.id}')" class="w-5 h-5 rounded-full bg-brand-soft text-brand border border-brand-roseborder flex items-center justify-center text-[11px] font-bold shrink-0">i</button>
+                    </div>
+                    <p class="text-xs text-muted">ID ${s.id} · ${s.mobile ? '+91 ' + escapeHtml(s.mobile) : 'No mobile'}</p>
+                  </div>
+                </div>
+                ${!s.removed
+                  ? '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 shrink-0">On Roster</span>'
+                  : '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-rose-50 text-rose-700 shrink-0">Removed</span>'
+                }
+              </div>
+              <div class="flex items-center gap-2 pt-1">
+                <button onclick="openEditStaffModal('${s.id}')" class="flex-1 py-1.5 rounded-full text-xs font-semibold text-ink bg-white border border-brand-border">Edit</button>
+                <button onclick="handleManageAddClick('${s.id}')" class="flex-1 py-1.5 rounded-full text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200">+ Add</button>
+                <button onclick="handleManageRemoveClick('${s.id}')" class="flex-1 py-1.5 rounded-full text-xs font-semibold text-rose-700 bg-rose-50 border border-rose-200">− Remove</button>
+              </div>
+            </div>
+          `).join('')}
+        </div>`;
+    }
+
+    function handleManageAddClick(id) {
+      const s = state.staff.find(x => x.id === id);
+      if (!s) return;
+      if (s.removed) {
+        restoreStaff(id);
+      } else {
+        openNewTaskModal({ staffId: id, area: s.area });
+      }
+    }
+
+    function handleManageRemoveClick(id) {
+      const s = state.staff.find(x => x.id === id);
+      if (!s) return;
+      if (!s.removed) {
+        removeStaff(id);
+      } else {
+        activeDeleteStaffId = id;
+        document.getElementById('deleteTargetName').textContent = s.name;
+        openModal('deleteConfirmModal');
+      }
+    }
+
+    function confirmPermanentDelete() {
+      const idx = state.staff.findIndex(x => x.id === activeDeleteStaffId);
+      if (idx === -1) return;
+      const name = state.staff[idx].name;
+      state.staff.splice(idx, 1);
+      saveState();
+      closeModal('deleteConfirmModal');
+      renderAll();
+      showToast(`Deleted ${name} permanently.`);
+    }
+
+    function openAddStaffModal() {
+      clearAddStaffForm();
+      openModal('addStaffModal');
+      setTimeout(() => document.getElementById('addName').focus(), 80);
+    }
+
+    function clearAddStaffForm() {
+      document.getElementById('addName').value = '';
+      document.getElementById('addMobile').value = '';
+      const p1 = document.getElementById('addPassword');
+      const p2 = document.getElementById('addConfirmPassword');
+      p1.value = ''; p2.value = '';
+      p1.type = 'password'; p2.type = 'password';
+      document.getElementById('errAddName').classList.add('hidden');
+      document.getElementById('errAddPassword').classList.add('hidden');
+      document.getElementById('errAddConfirm').classList.add('hidden');
+    }
+
+    function validateAddPasswordMatch() {
+      const p1 = document.getElementById('addPassword').value;
+      const p2 = document.getElementById('addConfirmPassword').value;
+      const err = document.getElementById('errAddConfirm');
+      if (p2 && p1 !== p2) {
+        err.textContent = 'Passwords do not match.';
+        err.classList.remove('hidden');
+        return false;
+      }
+      err.classList.add('hidden');
+      return true;
+    }
+
+    function handleSaveNewStaff(e) {
+      e.preventDefault();
+      const name = document.getElementById('addName').value.trim();
+      const mobile = document.getElementById('addMobile').value.trim();
+      const pass = document.getElementById('addPassword').value;
+      const confirm = document.getElementById('addConfirmPassword').value;
+
+      let valid = true;
+      const errName = document.getElementById('errAddName');
+      const errPass = document.getElementById('errAddPassword');
+      const errConf = document.getElementById('errAddConfirm');
+
+      if (!name) { errName.textContent = 'Staff name is required.'; errName.classList.remove('hidden'); valid = false; }
+      else errName.classList.add('hidden');
+
+      if (!pass) { errPass.textContent = 'Password is required.'; errPass.classList.remove('hidden'); valid = false; }
+      else errPass.classList.add('hidden');
+
+      if (pass !== confirm) { errConf.textContent = 'Passwords do not match.'; errConf.classList.remove('hidden'); valid = false; }
+      else errConf.classList.add('hidden');
+
+      if (!valid) return;
+
+      const maxId = state.staff.reduce((m, p) => Math.max(m, parseInt(p.id, 10) || 7000), 7000);
+      const id = String(maxId + 1);
+      const pal = PASTEL_COLORS[state.staff.length % PASTEL_COLORS.length];
+      state.staff.push({
+        id, name, initials: makeInitials(name), avatarBg: pal.bg, avatarColor: pal.fg,
+        area: ALL_AREAS[0], tier: getTierForArea(ALL_AREAS[0]), attendance: 'Present', removed: false,
+        shift: '7:30 AM – 5:00 PM', checkIn: '7:30 AM', checkOut: '5:00 PM',
+        mobile, password: pass, coveringFor: [], coveredBy: []
+      });
+      saveState();
+      closeModal('addStaffModal');
+      renderAll();
+      showToast(`Added ${name} (ID ${id}) to Daily Roster.`);
+    }
+
+    function openInfoPasswordModal(id) {
+      const s = state.staff.find(x => x.id === id);
+      if (!s) return;
+      activeInfoStaffId = id;
+      infoPasswordRevealed = false;
+
+      const av = document.getElementById('infoAvatar');
+      av.textContent = s.initials; av.style.background = s.avatarBg; av.style.color = s.avatarColor;
+      document.getElementById('infoName').textContent = s.name;
+      document.getElementById('infoSubId').textContent = `Biometric ID ${s.id}`;
+      document.getElementById('infoOnlineDot').className = `w-2.5 h-2.5 rounded-full shrink-0 ${!s.removed ? 'bg-emerald-500' : 'bg-rose-400'}`;
+      document.getElementById('infoMobile').textContent = s.mobile ? `+91 ${s.mobile}` : 'Not set';
+      document.getElementById('infoBlock').textContent = `${s.area} · ${s.tier === 'Hostel' ? '7 Days' : 'Mon–Sat'}`;
+
+      const attBadge = document.getElementById('infoAttendance');
+      attBadge.textContent = s.attendance;
+      attBadge.className = s.attendance === 'Present'
+        ? 'px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700'
+        : 'px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-50 text-rose-700';
+
+      updateInfoPasswordUI();
+      openModal('infoPasswordModal');
+    }
+
+    function toggleInfoPasswordReveal() {
+      infoPasswordRevealed = !infoPasswordRevealed;
+      updateInfoPasswordUI();
+    }
+
+    function updateInfoPasswordUI() {
+      const s = state.staff.find(x => x.id === activeInfoStaffId);
+      if (!s) return;
+      const textEl = document.getElementById('infoPasswordText');
+      const hintEl = document.getElementById('infoPasswordHint');
+      const copyBtn = document.getElementById('infoCopyBtn');
+      if (infoPasswordRevealed) {
+        textEl.textContent = s.password || '';
+        textEl.classList.remove('tracking-widest');
+        hintEl.textContent = 'Click to hide password';
+        copyBtn.classList.remove('hidden');
+      } else {
+        textEl.textContent = '***';
+        textEl.classList.add('tracking-widest');
+        hintEl.textContent = 'Click to view password';
+        copyBtn.classList.add('hidden');
+      }
+    }
+
+    function copyInfoPassword() {
+      const s = state.staff.find(x => x.id === activeInfoStaffId);
+      if (!s) return;
+      const ta = document.createElement('textarea');
+      ta.value = s.password || '';
+      ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+      showToast('Password copied to clipboard.');
+    }
+
+    function openEditStaffModal(id) {
+      const s = state.staff.find(x => x.id === id);
+      if (!s) return;
+      activeEditStaffId = id;
+      const av = document.getElementById('editAvatar');
+      av.textContent = s.initials; av.style.background = s.avatarBg; av.style.color = s.avatarColor;
+      document.getElementById('editSubId').textContent = `Biometric ID ${s.id}`;
+      document.getElementById('editName').value = s.name;
+      const ep = document.getElementById('editPassword');
+      ep.value = s.password || '';
+      ep.type = 'password';
+      document.getElementById('editMobile').value = s.mobile || '';
+      openModal('editStaffModal');
+    }
+
+    function handleSaveEditStaff(e) {
+      e.preventDefault();
+      const s = state.staff.find(x => x.id === activeEditStaffId);
+      if (!s) return;
+      const newName = document.getElementById('editName').value.trim();
+      const newPass = document.getElementById('editPassword').value;
+      const newMobile = document.getElementById('editMobile').value.trim();
+      if (!newName || !newPass) return;
+
+      s.name = newName;
+      s.initials = makeInitials(newName);
+      s.password = newPass;
+      s.mobile = newMobile;
+      saveState();
+      closeModal('editStaffModal');
+      renderAll();
+      showToast(`Updated profile for ${s.name}.`);
+    }
+
+    function openModal(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.remove('hidden');
+      el.classList.add('flex');
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.add('hidden');
+      el.classList.remove('flex');
+    }
+
+    function toggleInputVisibility(inputId, btn) {
+      const input = document.getElementById(inputId);
+      const show = input.type === 'password';
+      input.type = show ? 'text' : 'password';
+      btn.classList.toggle('text-brand', show);
+    }
+
+    function openNewTaskModal(opts = {}) {
+      document.getElementById('ntTitle').value = opts.title || '';
+      document.getElementById('ntArea').value = opts.area || ALL_AREAS[0];
+      document.getElementById('ntTime').value = opts.time || '9:00 AM – 10:00 AM';
+      document.getElementById('ntCategory').value = opts.category || 'General';
+      document.getElementById('ntCritical').checked = !!opts.critical;
+      const active = state.staff.filter(p => !p.removed);
+      document.getElementById('ntStaff').innerHTML = `<option value="">Unassigned</option>` + active.map(p => `<option value="${p.id}" ${p.id === opts.staffId ? 'selected' : ''}>${escapeHtml(p.name)} (${p.id})</option>`).join('');
+      document.getElementById('newTaskModalBackdrop').classList.add('open');
+    }
+    function closeNewTaskModal() { document.getElementById('newTaskModalBackdrop').classList.remove('open'); }
+
+    function submitNewTask(e) {
+      e.preventDefault();
+      const cat = document.getElementById('ntCategory').value;
+      const cycMatch = cat.match(/Restroom C(\d)/);
+      state.tasks.push({
+        id: 't_' + Date.now(),
+        staffId: document.getElementById('ntStaff').value || null,
+        title: document.getElementById('ntTitle').value.trim(),
+        area: document.getElementById('ntArea').value,
+        time: document.getElementById('ntTime').value.trim(),
+        category: cat,
+        cycle: cycMatch ? Number(cycMatch[1]) : null,
+        critical: document.getElementById('ntCritical').checked,
+        completion: 'Not completed',
+        verified: false,
+        notes: '',
+        verifiedAt: null,
+      });
+      saveState(); renderAll();
+      if (currentModalStaffId) renderStaffModal();
+      closeNewTaskModal();
+      showToast('New task created!');
+    }
+
+    /* =====================================================================
+       UTILITIES: CSV EXPORT, POPOVER, TOAST, SCROLLSPY, SWIPE, KEYBOARD
+       ===================================================================== */
+    function exportCSV() {
+      const rows = [['Task ID', 'Title', 'Area', 'Time', 'Staff Name', 'Biometric ID', 'Completion', 'Verified']];
+      state.tasks.forEach(t => {
+        const s = t.staffId ? state.staff.find(p => p.id === t.staffId) : null;
+        rows.push([t.id, t.title, t.area, t.time, s ? s.name : 'Unassigned', s ? s.id : '', t.completion, t.verified ? 'Yes' : 'No']);
+      });
+      const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+      a.download = `housekeeping_tasks_${state.date}.csv`;
+      a.click();
+      closeProfilePopover();
+      showToast('CSV exported!');
+    }
+
+    function toggleNavMenu(e) {
+      e.stopPropagation();
+      const dd = document.getElementById('navMenuDropdown');
+      const btn = document.getElementById('menuToggleBtn');
+      const isHidden = dd.classList.toggle('hidden');
+      const isOpen = !isHidden;
+      btn.setAttribute('aria-expanded', String(isOpen));
+      document.body.style.overflow = isOpen ? 'hidden' : '';
+      if (isOpen) {
+        btn.className = 'w-9 h-9 rounded-xl bg-brand-tint text-brand ring-2 ring-brand flex items-center justify-center shadow-md hover:scale-105 active:scale-95 transition-all duration-200';
+      } else {
+        btn.className = 'w-9 h-9 rounded-xl bg-brand text-white flex items-center justify-center shadow-sm hover:scale-105 active:scale-95 transition-all duration-200';
+      }
+    }
+    function closeNavMenu() {
+      const dd = document.getElementById('navMenuDropdown');
+      const btn = document.getElementById('menuToggleBtn');
+      if (dd && !dd.classList.contains('hidden')) {
+        dd.classList.add('hidden');
+        btn.setAttribute('aria-expanded', 'false');
+        document.body.style.overflow = '';
+        btn.className = 'w-9 h-9 rounded-xl bg-brand text-white flex items-center justify-center shadow-sm hover:scale-105 active:scale-95 transition-all duration-200';
+      }
+    }
+
+    function toggleProfilePopover(e) { e.stopPropagation(); document.getElementById('profilePopover').classList.toggle('hidden'); }
+    function closeProfilePopover() { document.getElementById('profilePopover').classList.add('hidden'); }
+    document.addEventListener('click', e => {
+      if (!document.getElementById('profilePopover').contains(e.target) && !document.getElementById('dhBtn').contains(e.target)) closeProfilePopover();
+      const navDd = document.getElementById('navMenuDropdown');
+      const navBtn = document.getElementById('menuToggleBtn');
+      if (navDd && navBtn && !navDd.contains(e.target) && !navBtn.contains(e.target)) closeNavMenu();
+    });
+
+    function onBackdropClick(e, id, fn) { if (e.target.id === id) fn(); }
+    function scrollToSection(id) { document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+
+    function copyContact() {
+      const ta = document.createElement('textarea');
+      ta.value = 'madasamymadhan222@gmail.com · 9698924483';
+      ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+      showToast('Contact copied!');
+    }
+
+    function showToast(msg, action) {
+      const c = document.getElementById('toastContainer');
+      const el = document.createElement('div');
+      el.className = 'pointer-events-auto flex items-center justify-between gap-3 px-4 py-3 rounded-xl bg-ink text-white text-xs sm:text-sm font-semibold shadow-modal animate-pop';
+      el.innerHTML = `<span class="truncate">${escapeHtml(msg)}</span>`;
+      if (action) {
+        const b = document.createElement('button');
+        b.className = 'px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-pink-200 text-xs font-bold shrink-0';
+        b.textContent = action.label;
+        b.onclick = () => { action.onClick(); el.remove(); };
+        el.appendChild(b);
+      }
+      c.appendChild(el);
+      setTimeout(() => { el.style.opacity = '0'; el.style.transform = 'translateY(8px)'; el.style.transition = 'all .25s'; setTimeout(() => el.remove(), 260); }, 3200);
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    // Keyboard shortcuts
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') {
+        closeNewTaskModal(); closeQuickAssignModal(); closeLeaveModal(); closeStaffModal(); closeProfilePopover(); closeNavMenu();
+        ['addStaffModal', 'infoPasswordModal', 'editStaffModal', 'deleteConfirmModal'].forEach(closeModal);
+      } else if (currentModalStaffId && !['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement.tagName)) {
+        if (e.key === 'ArrowLeft') switchModalStaff(-1);
+        if (e.key === 'ArrowRight') switchModalStaff(1);
+      }
+    });
+
+    // Touch swipe-down-to-close on mobile bottom sheet
+    (function () {
+      const h = document.getElementById('modalDragHandle');
+      const p = document.getElementById('staffModalPanel');
+      let sy = 0, dy = 0, drag = false;
+      h.addEventListener('touchstart', e => { sy = e.touches[0].clientY; drag = true; p.style.transition = 'none'; }, { passive: true });
+      h.addEventListener('touchmove', e => { if (!drag) return; dy = Math.max(0, e.touches[0].clientY - sy); p.style.transform = `translateY(${dy}px)`; }, { passive: true });
+      h.addEventListener('touchend', () => { if (!drag) return; drag = false; p.style.transition = ''; p.style.transform = ''; if (dy > 90) closeStaffModal(); dy = 0; });
+    })();
+
+    window.addEventListener('scroll', () => {
+      const y = window.scrollY;
+      document.getElementById('topHeader').classList.toggle('shadow-sm', y > 8);
+      const btn = document.getElementById('scrollTopBtn');
+      if (y > 320) btn.classList.remove('opacity-0', 'pointer-events-none', 'translate-y-3');
+      else btn.classList.add('opacity-0', 'pointer-events-none', 'translate-y-3');
+    }, { passive: true });
+
+    /* =====================================================================
+       INIT
+       ===================================================================== */
+    function renderAll() {
+      syncBiometricAttendance();
+      renderDateAndSunday();
+      renderKPIs();
+      renderTierChips();
+      applyFilters();
+      renderManageStaff();
+    }
+
+    populateAreaDropdowns();
+    renderAll();
+  </script>
+</body>
+</html>

@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Campus Areas — Domain Head Housekeeping</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['"Plus Jakarta Sans"', '"Inter"', 'system-ui', 'sans-serif'] },
+          colors: {
+            brand: { DEFAULT: '#6B0A28', mid: '#7A0E30', deep: '#4A051A', hover: '#570720', soft: '#FDF2F5', tint: '#FCE7ED', border: '#EFE7EA', roseborder: '#F2C9D6' },
+            ink: '#18181B',
+            muted: '#64748B',
+          },
+          boxShadow: {
+            card: '0 1px 3px rgba(24, 24, 27, 0.04), 0 1px 2px rgba(24, 24, 27, 0.02)',
+            'card-hover': '0 12px 28px -8px rgba(107, 10, 40, 0.10), 0 4px 10px -4px rgba(24, 24, 27, 0.04)',
+            hero: '0 14px 32px -10px rgba(74, 5, 26, 0.42)',
+            modal: '0 25px 65px -12px rgba(24, 24, 27, 0.28)',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { width: 100%; max-width: 100%; overflow-x: hidden; scroll-behavior: smooth; -webkit-tap-highlight-color: transparent; }
+    body { background-color: #FAF9FA; color: #18181B; font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif; }
+    .flex > *, .grid > * { min-width: 0; }
+    .hero-gradient { background: linear-gradient(135deg, #7A0E30 0%, #6B0A28 52%, #4A051A 100%); }
+    .glass-bar { background: rgba(255, 255, 255, 0.88); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+    @keyframes popIn { 0% { transform: scale(0.90); opacity: 0.5; } 60% { transform: scale(1.04); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
+    .animate-pop { animation: popIn 0.28s cubic-bezier(0.34, 1.56, 0.64, 1); }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased pb-12">
+
+  <!-- ==================== STICKY TOP NAVBAR ==================== -->
+  <header class="sticky top-0 z-40 glass-bar border-b border-brand-border">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 shrink-0">
+        <button id="menuToggleBtn" onclick="toggleNavMenu(event)" class="w-9 h-9 rounded-xl bg-brand text-white flex items-center justify-center shadow-sm hover:scale-105 active:scale-95 transition-all duration-200" aria-label="Open navigation menu" aria-expanded="false">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="4" y1="6" x2="20" y2="6" />
+            <line x1="4" y1="12" x2="20" y2="12" />
+            <line x1="4" y1="18" x2="20" y2="18" />
+          </svg>
+        </button>
+        <a href="index.html" class="leading-tight group">
+          <span class="text-base sm:text-lg font-extrabold tracking-tight text-ink group-hover:text-brand transition-colors block">Domain Head</span>
+          <span class="text-[10px] font-semibold text-muted uppercase tracking-wider hidden sm:block">Campus Areas</span>
+        </a>
+      </div>
+
+      <!-- Right: Back to Overview + DH Badge -->
+      <div class="flex items-center gap-2.5">
+        <a href="index.html" class="h-9 px-3.5 rounded-xl bg-white border border-brand-border hover:bg-brand-soft text-xs font-bold text-ink hover:text-brand flex items-center gap-1.5 transition-all">
+          <span>← Domain Head</span>
+        </a>
+        <div class="w-10 h-10 rounded-full bg-brand text-white text-xs font-extrabold tracking-wider flex items-center justify-center shadow-sm">DH</div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Full-Page Operations Menu Overlay -->
+  <div id="navMenuDropdown" class="hidden fixed inset-0 top-16 z-50 bg-[#FAF9FA]/95 backdrop-blur-md overflow-y-auto animate-pop">
+    <div class="max-w-3xl mx-auto px-4 sm:px-6 py-6 sm:py-10 space-y-5">
+      <div class="flex items-center justify-between border-b border-brand-border pb-4">
+        <div>
+          <p class="text-xs font-extrabold text-brand uppercase tracking-wider">Operations Menu</p>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-ink mt-0.5">Housekeeping Schedules &amp; Areas</h2>
+          <p class="text-xs text-muted mt-0.5">41 Staff · 12 Campus Areas</p>
+        </div>
+        <button onclick="closeNavMenu()" class="w-10 h-10 rounded-full bg-white border border-brand-border hover:bg-brand-soft text-ink hover:text-brand flex items-center justify-center shadow-card transition-all" aria-label="Close menu">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+      <nav class="grid grid-cols-1 gap-3" aria-label="Operations pages">
+        <a href="campus-areas.html" class="flex items-center justify-between p-4 sm:p-5 rounded-2xl bg-brand-soft border-2 border-brand shadow-card transition-all">
+          <div>
+            <span class="text-base font-extrabold text-brand block">Campus Areas</span>
+            <span class="text-xs text-muted mt-0.5 block">12 Designated Areas · 4 Facility Tiers</span>
+          </div>
+          <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-brand text-white">Active</span>
+        </a>
+        <a href="restroom-cycles.html" class="flex items-center justify-between p-4 sm:p-5 rounded-2xl bg-white border border-brand-border hover:border-brand hover:bg-brand-soft/60 shadow-card transition-all group">
+          <div>
+            <span class="text-base font-extrabold text-ink group-hover:text-brand transition-colors block">Restroom Cycles</span>
+            <span class="text-xs text-muted mt-0.5 block">10 Non-Hostel Areas (4× Daily) · Hostels (1× Daily)</span>
+          </div>
+          <span class="w-9 h-9 rounded-full bg-brand-soft text-brand flex items-center justify-center font-bold group-hover:bg-brand group-hover:text-white transition-all">›</span>
+        </a>
+        <a href="daily-routine.html" class="flex items-center justify-between p-4 sm:p-5 rounded-2xl bg-white border border-brand-border hover:border-brand hover:bg-brand-soft/60 shadow-card transition-all group">
+          <div>
+            <span class="text-base font-extrabold text-ink group-hover:text-brand transition-colors block">Daily Routine Timelines</span>
+            <span class="text-xs text-muted mt-0.5 block">Academic &amp; General (8) · Hostels — Boys &amp; Girls (4)</span>
+          </div>
+          <span class="w-9 h-9 rounded-full bg-brand-soft text-brand flex items-center justify-center font-bold group-hover:bg-brand group-hover:text-white transition-all">›</span>
+        </a>
+        <a href="weekly-schedule.html" class="flex items-center justify-between p-4 sm:p-5 rounded-2xl bg-white border border-brand-border hover:border-brand hover:bg-brand-soft/60 shadow-card transition-all group">
+          <div>
+            <span class="text-base font-extrabold text-ink group-hover:text-brand transition-colors block">Weekly Schedule</span>
+            <span class="text-xs text-muted mt-0.5 block">Mon–Sat (6-Day) · Hostels 7 Days/Week</span>
+          </div>
+          <span class="w-9 h-9 rounded-full bg-brand-soft text-brand flex items-center justify-center font-bold group-hover:bg-brand group-hover:text-white transition-all">›</span>
+        </a>
+        <a href="quarterly-schedule.html" class="flex items-center justify-between p-4 sm:p-5 rounded-2xl bg-white border border-brand-border hover:border-brand hover:bg-brand-soft/60 shadow-card transition-all group">
+          <div>
+            <span class="text-base font-extrabold text-ink group-hover:text-brand transition-colors block">Quarterly Schedule</span>
+            <span class="text-xs text-muted mt-0.5 block">Non-Permanent 90-Day Area Rotation</span>
+          </div>
+          <span class="w-9 h-9 rounded-full bg-brand-soft text-brand flex items-center justify-center font-bold group-hover:bg-brand group-hover:text-white transition-all">›</span>
+        </a>
+      </nav>
+    </div>
+  </div>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-6 space-y-6">
+    <!-- Hero Header -->
+    <section class="hero-gradient rounded-2xl p-6 text-white shadow-hero flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div>
+        <span class="px-2.5 py-1 rounded-full bg-white/15 text-pink-100 text-[11px] font-bold">12 Designated Campus Areas · 4 Facility Tiers</span>
+        <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight mt-2">Campus Areas</h1>
+      </div>
+      <div class="flex items-center gap-3 shrink-0 bg-white/10 rounded-2xl px-4 py-3 border border-white/15">
+        <div>
+          <p class="text-[11px] text-white/75 font-semibold">Active Date</p>
+          <p id="pageDateLabel" class="text-sm font-extrabold tabular-nums">22-12-2026</p>
+        </div>
+        <div class="h-8 w-px bg-white/20"></div>
+        <div>
+          <p class="text-[11px] text-white/75 font-semibold">Total Staff</p>
+          <p id="pageStaffCount" class="text-sm font-extrabold tabular-nums">41</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tier Filter Pills -->
+    <div id="tierFilterPills" class="flex flex-wrap items-center gap-2"></div>
+
+    <!-- 4 Facility Tier Cards with 12 Areas -->
+    <section id="areasTierGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></section>
+
+    <!-- Selected Area Detail Breakdown -->
+    <section id="areaDetailCard" class="hidden bg-white rounded-2xl border border-brand-border shadow-card overflow-hidden animate-pop">
+      <div class="px-5 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2 bg-[#FAF7F8]">
+        <div>
+          <h2 id="detailAreaTitle" class="text-base sm:text-lg font-extrabold text-ink">Area Details</h2>
+          <p id="detailAreaSub" class="text-xs text-muted"></p>
+        </div>
+        <button onclick="closeAreaDetail()" class="h-8 px-3 rounded-lg bg-white border border-brand-border text-xs font-bold text-ink hover:text-brand">Close</button>
+      </div>
+      <div class="p-5 grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <div>
+          <h3 class="text-xs font-extrabold text-muted uppercase tracking-wider mb-2.5">Assigned Staff</h3>
+          <div id="detailStaffList" class="space-y-2"></div>
+        </div>
+        <div>
+          <h3 class="text-xs font-extrabold text-muted uppercase tracking-wider mb-2.5">Tasks in This Area</h3>
+          <div id="detailTaskList" class="space-y-2 max-h-80 overflow-y-auto pr-1"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const STORAGE_KEY = 'dh_housekeeping_v2';
+    const FACILITY_TIERS = [
+      { id: 'Academic', label: 'Academic Blocks', daysLabel: 'Mon–Sat · Sunday Off', areas: ['VB Block', 'Automobile Block', 'Bill Gates Block', 'Civil Block', 'Abdul Kalam Block', 'Anna Block'] },
+      { id: 'Admin', label: 'Administrative Offices', daysLabel: 'Mon–Sat · Sunday Off', areas: ['Old Admin (CEO Office)', 'New Admin (Principal Office)'] },
+      { id: 'Hostel', label: 'Residential Facilities', daysLabel: '7 Days/Wk · No Sunday Off', areas: ['Boys Hostel', 'Girls Hostel'] },
+      { id: 'Other', label: 'Other Campus Facilities', daysLabel: 'Mon–Sat · Sunday Off', areas: ['Health Center', 'Temple'] },
+    ];
+    const NON_HOSTEL_AREAS = FACILITY_TIERS.filter(t => t.id !== 'Hostel').flatMap(t => t.areas);
+    const PASTEL_COLORS = [
+      { bg: '#FEF3C7', fg: '#854D0E' }, { bg: '#FCE7F3', fg: '#9D174D' }, { bg: '#DBEAFE', fg: '#1E40AF' },
+      { bg: '#EDE9FE', fg: '#6D28D9' }, { bg: '#DCFCE7', fg: '#166534' }, { bg: '#FFEDD5', fg: '#9A3412' },
+      { bg: '#CCFBF1', fg: '#115E59' }, { bg: '#E0E7FF', fg: '#3730A3' }, { bg: '#F3E8FF', fg: '#7E22CE' },
+    ];
+    function getTierForArea(area) { const f = FACILITY_TIERS.find(t => t.areas.includes(area)); return f ? f.id : 'Academic'; }
+    function makeInitials(name) { const p = name.trim().split(/\s+/); return (p[0][0] + (p[1] ? p[1][0] : (p[0][1] || ''))).toUpperCase(); }
+    function escapeHtml(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+    function formatDDMMYYYY(isoDate) { const [y, m, d] = isoDate.split('-'); return `${d}-${m}-${y}`; }
+    function isSunday(isoDate) { const [y, m, d] = isoDate.split('-').map(Number); return new Date(y, m - 1, d).getDay() === 0; }
+
+    function buildSeedState() {
+      const rawStaff = [
+        { id: '7001', name: 'Lakshmi Devi', area: 'VB Block', bg: '#FEF3C7', fg: '#854D0E' },
+        { id: '7002', name: 'Kavitha R', area: 'Automobile Block', bg: '#FCE7F3', fg: '#9D174D' },
+        { id: '7003', name: 'Ramesh Kumar', area: 'Bill Gates Block', bg: '#DBEAFE', fg: '#1E40AF' },
+        { id: '7004', name: 'Selvi M', area: 'Civil Block', bg: '#EDE9FE', fg: '#6D28D9' },
+        { id: '7005', name: 'Anitha S', area: 'Abdul Kalam Block', bg: '#DCFCE7', fg: '#166534' },
+        { id: '7006', name: 'Mani R', area: 'Anna Block', bg: '#FFEDD5', fg: '#9A3412' },
+        { id: '7007', name: 'Revathi K', area: 'Old Admin (CEO Office)', bg: '#DBEAFE', fg: '#1D4ED8' },
+        { id: '7008', name: 'Muthu S', area: 'New Admin (Principal Office)', bg: '#CCFBF1', fg: '#115E59' },
+        { id: '7009', name: 'Saravanan P', area: 'Health Center', bg: '#E0E7FF', fg: '#3730A3' },
+        { id: '7010', name: 'Latha V', area: 'Temple', bg: '#DBEAFE', fg: '#1D4ED8' },
+        { id: '7011', name: 'Padma P', area: 'Boys Hostel', bg: '#F3E8FF', fg: '#7E22CE' },
+        { id: '7012', name: 'Murugan V', area: 'Girls Hostel', bg: '#DCFCE7', fg: '#166534' },
+        { id: '7013', name: 'Meena T', area: 'VB Block' }, { id: '7014', name: 'Senthil K', area: 'VB Block' },
+        { id: '7015', name: 'Valli R', area: 'Automobile Block' }, { id: '7016', name: 'Karthik M', area: 'Automobile Block' },
+        { id: '7017', name: 'Chitra S', area: 'Bill Gates Block' }, { id: '7018', name: 'Balan P', area: 'Bill Gates Block' },
+        { id: '7019', name: 'Devi N', area: 'Civil Block' }, { id: '7020', name: 'Arun V', area: 'Civil Block' },
+        { id: '7021', name: 'Kalai K', area: 'Abdul Kalam Block' }, { id: '7022', name: 'Ravi D', area: 'Abdul Kalam Block' },
+        { id: '7023', name: 'Geetha B', area: 'Anna Block' }, { id: '7024', name: 'Suresh L', area: 'Anna Block' },
+        { id: '7025', name: 'Shanthi G', area: 'Old Admin (CEO Office)' }, { id: '7026', name: 'Palanisamy R', area: 'New Admin (Principal Office)' },
+        { id: '7027', name: 'Sumathi M', area: 'Health Center' }, { id: '7028', name: 'Velu S', area: 'Temple' },
+        { id: '7029', name: 'Jothi K', area: 'Boys Hostel' }, { id: '7030', name: 'Arjun P', area: 'Boys Hostel' },
+        { id: '7031', name: 'Radha V', area: 'Boys Hostel' }, { id: '7032', name: 'Mariappan T', area: 'Boys Hostel' },
+        { id: '7033', name: 'Malathi N', area: 'Girls Hostel' }, { id: '7034', name: 'Saranya R', area: 'Girls Hostel' },
+        { id: '7035', name: 'Kalaivani S', area: 'Girls Hostel' }, { id: '7036', name: 'Ganesh M', area: 'Girls Hostel' },
+        { id: '7037', name: 'Tamilselvi P', area: 'VB Block' }, { id: '7038', name: 'Nagaraj K', area: 'Automobile Block' },
+        { id: '7039', name: 'Pushpa L', area: 'Bill Gates Block' }, { id: '7040', name: 'Dinesh R', area: 'Boys Hostel' },
+        { id: '7041', name: 'Banu S', area: 'Girls Hostel' },
+      ];
+      const staff = rawStaff.map((s, idx) => {
+        const pal = PASTEL_COLORS[idx % PASTEL_COLORS.length];
+        return { id: s.id, name: s.name, initials: makeInitials(s.name), avatarBg: s.bg || pal.bg, avatarColor: s.fg || pal.fg, area: s.area, tier: getTierForArea(s.area), attendance: 'Present', removed: false };
+      });
+      const staffByArea = (area, idx = 0) => { const pool = staff.filter(p => p.area === area); return pool.length ? pool[idx % pool.length].id : staff[0].id; };
+      const tasks = []; let tid = 1;
+      const addT = (obj) => tasks.push({ id: 't' + (tid++), staffId: obj.staffId !== undefined ? obj.staffId : staffByArea(obj.area), title: obj.title, area: obj.area, time: obj.time, category: obj.category || 'General', cycle: obj.cycle || null, critical: !!obj.critical, completion: obj.completion || 'Not completed', verified: !!obj.verified });
+
+      addT({ staffId: '7007', title: 'Water cooler refill', area: 'Old Admin (CEO Office)', time: '11:10 AM – 11:40 AM', category: 'Water Cooler', completion: 'Completed', verified: false });
+      addT({ staffId: '7010', title: 'Water cooler refill', area: 'Temple', time: '11:10 AM – 11:40 AM', category: 'Water Cooler', completion: 'Completed', verified: false });
+      addT({ staffId: null, title: 'Restroom cleaning - 3', area: 'VB Block', time: '1:00 PM – 1:30 PM', category: 'Restroom C3', cycle: 3 });
+      addT({ staffId: null, title: 'Restroom cleaning - 3', area: 'Abdul Kalam Block', time: '1:00 PM – 1:30 PM', category: 'Restroom C3', cycle: 3 });
+      addT({ staffId: null, title: 'Restroom cleaning - 3', area: 'Health Center', time: '1:00 PM – 1:30 PM', category: 'Restroom C3', cycle: 3 });
+      addT({ staffId: '7011', title: 'Veranda sweeping - 7 floors', area: 'Boys Hostel', time: '7:30 AM – 1:00 PM', category: 'Sweeping' });
+      addT({ staffId: '7012', title: 'Veranda sweeping - 7 floors', area: 'Girls Hostel', time: '7:30 AM – 1:00 PM', category: 'Sweeping' });
+      NON_HOSTEL_AREAS.forEach(area => addT({ title: 'Restroom cleaning - 1', area, time: '8:40 AM – 9:10 AM', category: 'Restroom C1', cycle: 1, completion: 'Completed', verified: true }));
+      NON_HOSTEL_AREAS.forEach(area => addT({ title: 'Restroom cleaning - 2', area, time: '10:30 AM – 11:00 AM', category: 'Restroom C2', cycle: 2, completion: 'Completed', verified: true }));
+      NON_HOSTEL_AREAS.filter(a => !['VB Block', 'Abdul Kalam Block', 'Health Center'].includes(a)).forEach(area => addT({ title: 'Restroom cleaning - 3', area, time: '1:00 PM – 1:30 PM', category: 'Restroom C3', cycle: 3, completion: 'Completed', verified: true }));
+      NON_HOSTEL_AREAS.forEach(area => addT({ title: 'Restroom cleaning - 4', area, time: '2:30 PM – 3:00 PM', category: 'Restroom C4', cycle: 4 }));
+      addT({ staffId: '7001', title: 'Sweep front road', area: 'VB Block', time: '7:30 AM – 8:45 AM', category: 'Sweeping', critical: true, completion: 'Completed', verified: true });
+      addT({ staffId: '7002', title: 'Fill water coolers', area: 'Automobile Block', time: '7:30 AM – 8:45 AM', category: 'Water Cooler', critical: true, completion: 'Completed', verified: true });
+      addT({ staffId: '7003', title: 'Sweep coaching/retest classrooms', area: 'Bill Gates Block', time: '7:30 AM – 8:45 AM', category: 'Sweeping', critical: true, completion: 'Completed', verified: true });
+      addT({ staffId: '7004', title: 'Sweep staff rooms', area: 'Civil Block', time: '7:30 AM – 8:45 AM', category: 'Sweeping', critical: true, completion: 'Completed', verified: true });
+      addT({ staffId: '7029', title: 'Hostel restroom cleaning (Daily)', area: 'Boys Hostel', time: 'Daily (Once a Day)', category: 'Hostel Restroom', completion: 'Completed', verified: true });
+      addT({ staffId: '7033', title: 'Hostel restroom cleaning (Daily)', area: 'Girls Hostel', time: 'Daily (Once a Day)', category: 'Hostel Restroom', completion: 'Completed', verified: true });
+      NON_HOSTEL_AREAS.slice(0, 9).forEach(area => addT({ title: 'Water cooler refill (After Break)', area, time: 'After Break', category: 'Water Cooler', completion: 'Completed', verified: true }));
+      NON_HOSTEL_AREAS.forEach(area => addT({ title: 'Water cooler refill (Afternoon)', area, time: 'Lunch & Afternoon', category: 'Water Cooler' }));
+      FACILITY_TIERS[0].areas.forEach(area => {
+        addT({ title: 'Classroom sweeping (East wing)', area, time: '3:30 PM – 5:00 PM', category: 'Sweeping' });
+        addT({ title: 'Classroom sweeping (West wing)', area, time: '3:30 PM – 5:00 PM', category: 'Sweeping' });
+      });
+      addT({ staffId: '7030', title: 'Refill water dispensers (Floors 1–4)', area: 'Boys Hostel', time: 'Morning – 1:00 PM', category: 'Water Cooler' });
+      addT({ staffId: '7031', title: 'Refill water dispensers (Floors 5–7)', area: 'Boys Hostel', time: 'Morning – 1:00 PM', category: 'Water Cooler' });
+      addT({ staffId: '7034', title: 'Refill water dispensers (Floors 1–4)', area: 'Girls Hostel', time: 'Morning – 1:00 PM', category: 'Water Cooler' });
+      addT({ staffId: '7035', title: 'Refill water dispensers (Floors 5–7)', area: 'Girls Hostel', time: 'Morning – 1:00 PM', category: 'Water Cooler' });
+      addT({ staffId: '7032', title: 'Warden directive: Arrange dining hall tables', area: 'Boys Hostel', time: 'Post-Lunch – 5:00 PM', category: 'Warden Directive' });
+      addT({ staffId: '7036', title: 'Warden directive: Courtyard debris clearance', area: 'Girls Hostel', time: 'Post-Lunch – 5:00 PM', category: 'Warden Directive' });
+      addT({ staffId: '7040', title: 'Post-lunch ad-hoc corridor inspection', area: 'Boys Hostel', time: 'Post-Lunch – 5:00 PM', category: 'Warden Directive' });
+      return { date: '2026-12-22', staff, tasks };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const p = JSON.parse(raw);
+          if (p && Array.isArray(p.staff) && Array.isArray(p.tasks) && p.date) return p;
+        }
+      } catch (e) {}
+      return buildSeedState();
+    }
+
+    const state = loadState();
+    let activeTier = 'all';
+
+    function render() {
+      document.getElementById('pageDateLabel').textContent = formatDDMMYYYY(state.date);
+      document.getElementById('pageStaffCount').textContent = state.staff.filter(p => !p.removed).length;
+
+      const pills = [
+        { id: 'all', label: 'All 4 Tiers (12 Areas)' },
+        { id: 'Academic', label: 'Academic Blocks (6)' },
+        { id: 'Admin', label: 'Administrative Offices (2)' },
+        { id: 'Hostel', label: 'Residential Hostels (2)' },
+        { id: 'Other', label: 'Other Facilities (2)' },
+      ];
+      document.getElementById('tierFilterPills').innerHTML = pills.map(p => `
+        <button onclick="activeTier='${p.id}';render();" class="px-3.5 py-1.5 rounded-full text-xs font-bold border transition-all ${
+          activeTier === p.id ? 'bg-brand text-white border-brand shadow-sm' : 'bg-white text-muted border-brand-border hover:text-ink hover:bg-brand-soft/50'
+        }">${p.label}</button>
+      `).join('');
+
+      const sun = isSunday(state.date);
+      const tiers = activeTier === 'all' ? FACILITY_TIERS : FACILITY_TIERS.filter(t => t.id === activeTier);
+      document.getElementById('areasTierGrid').innerHTML = tiers.map(tier => {
+        const isOffTier = sun && tier.id !== 'Hostel';
+        return `
+          <div class="bg-white rounded-2xl border border-brand-border shadow-card p-5 space-y-3.5">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <h2 class="text-base font-extrabold text-ink">${tier.label}</h2>
+                <p class="text-xs font-semibold ${tier.id === 'Hostel' ? 'text-indigo-700' : 'text-muted'}">${tier.daysLabel}</p>
+              </div>
+              ${isOffTier ? '<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600 border border-slate-200">Sunday Off</span>' : ''}
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              ${tier.areas.map(area => {
+                const aStaff = state.staff.filter(p => !p.removed && p.area === area).length;
+                const aTasks = state.tasks.filter(t => t.area === area);
+                const aDone = aTasks.filter(t => t.completion === 'Completed').length;
+                const aPct = aTasks.length ? Math.round((aDone / aTasks.length) * 100) : 0;
+                return `
+                  <button onclick="openAreaDetail('${escapeHtml(area)}')" class="text-left p-3.5 rounded-xl border border-slate-100 bg-[#FAF7F8] hover:border-brand/40 hover:bg-brand-soft/50 transition-all group">
+                    <div class="flex items-center justify-between gap-1">
+                      <span class="text-xs sm:text-sm font-bold text-ink group-hover:text-brand truncate">${escapeHtml(area)}</span>
+                      <span class="text-[11px] font-bold text-muted shrink-0">${aStaff} staff</span>
+                    </div>
+                    <div class="mt-2 h-1.5 rounded-full bg-slate-200 overflow-hidden">
+                      <div class="h-full rounded-full bg-brand transition-all duration-500" style="width:${aPct}%"></div>
+                    </div>
+                    <p class="mt-1.5 text-[11px] font-semibold text-muted">${aDone}/${aTasks.length} tasks done (${aPct}%)</p>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openAreaDetail(area) {
+      const card = document.getElementById('areaDetailCard');
+      card.classList.remove('hidden');
+      const tier = FACILITY_TIERS.find(t => t.areas.includes(area));
+      document.getElementById('detailAreaTitle').textContent = area;
+      document.getElementById('detailAreaSub').textContent = tier ? `${tier.label} · ${tier.daysLabel}` : '';
+
+      const aStaff = state.staff.filter(p => !p.removed && p.area === area);
+      document.getElementById('detailStaffList').innerHTML = aStaff.map(p => `
+        <div class="flex items-center justify-between p-2.5 rounded-xl border border-slate-100 bg-[#FAF7F8]">
+          <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-full flex items-center justify-center font-bold text-xs" style="background:${p.avatarBg};color:${p.avatarColor}">${escapeHtml(p.initials)}</div>
+            <div>
+              <p class="text-xs font-bold text-ink">${escapeHtml(p.name)}</p>
+              <p class="text-[11px] text-muted">ID ${p.id}</p>
+            </div>
+          </div>
+          <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${p.attendance === 'Present' ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' : 'bg-rose-50 text-rose-700 border border-rose-200'}">${p.attendance}</span>
+        </div>
+      `).join('') || '<p class="text-xs text-muted">No staff assigned.</p>';
+
+      const aTasks = state.tasks.filter(t => t.area === area);
+      document.getElementById('detailTaskList').innerHTML = aTasks.map(t => {
+        const s = t.staffId ? state.staff.find(p => p.id === t.staffId) : null;
+        return `
+          <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl border border-slate-100 bg-white">
+            <div class="min-w-0">
+              <p class="text-xs font-bold text-ink truncate">${escapeHtml(t.title)}</p>
+              <p class="text-[11px] text-muted">${escapeHtml(t.time)} · ${s ? escapeHtml(s.name) : 'Unassigned'}</p>
+            </div>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${
+              t.completion === 'Completed' && t.verified ? 'bg-emerald-100 text-emerald-800'
+              : t.completion === 'Completed' ? 'bg-brand-soft text-brand border border-brand-roseborder'
+              : 'bg-amber-50 text-amber-800 border border-amber-200'
+            }">${t.completion === 'Completed' ? (t.verified ? 'Verified' : 'Awaiting') : 'Not completed'}</span>
+          </div>
+        `;
+      }).join('');
+      card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function closeAreaDetail() { document.getElementById('areaDetailCard').classList.add('hidden'); }
+
+    function toggleNavMenu(e) {
+      e.stopPropagation();
+      const dd = document.getElementById('navMenuDropdown');
+      const btn = document.getElementById('menuToggleBtn');
+      const isOpen = !dd.classList.toggle('hidden');
+      btn.setAttribute('aria-expanded', String(isOpen));
+      btn.className = isOpen
+        ? 'w-9 h-9 rounded-xl bg-brand-tint text-brand ring-2 ring-brand flex items-center justify-center shadow-md hover:scale-105 active:scale-95 transition-all duration-200'
+        : 'w-9 h-9 rounded-xl bg-brand text-white flex items-center justify-center shadow-sm hover:scale-105 active:scale-95 transition-all duration-200';
+    }
+    function closeNavMenu() {
+      const dd = document.getElementById('navMenuDropdown');
+      const btn = document.getElementById('menuToggleBtn');
+      if (dd && !dd.classList.contains('hidden')) {
+        dd.classList.add('hidden');
+        btn.setAttribute('aria-expanded', 'false');
+        btn.className = 'w-9 h-9 rounded-xl bg-brand text-white flex items-center justify-center shadow-sm hover:scale-105 active:scale-95 transition-all duration-200';
+      }
+    }
+    document.addEventListener('click', e => {
+      const dd = document.getElementById('navMenuDropdown');
+      const btn = document.getElementById('menuToggleBtn');
+      if (dd && btn && !dd.contains(e.target) && !btn.contains(e.target)) closeNavMenu();
+    });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeNavMenu(); });
+
+    render();
+  </script>
+</body>
+</html>

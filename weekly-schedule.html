@@ -1,0 +1,1133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Domain Head — Weekly Schedule & Holidays</title>
+
+  <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            maroon: {
+              950: '#350313',
+              900: '#4a041a',
+              850: '#4f061f',
+              800: '#6b0a2b',
+              750: '#780d31',
+              700: '#851138',
+              100: '#f9e5eb',
+              50: '#fdf2f5',
+            },
+            canvas: '#f8f5f6',
+            ink: '#1f171a',
+            line: '#ece4e7',
+          },
+          boxShadow: {
+            card: '0 4px 20px -2px rgba(31, 23, 26, 0.05), 0 1px 3px rgba(31, 23, 26, 0.03)',
+            maroon: '0 12px 32px -6px rgba(74, 4, 26, 0.34)',
+            dayActive: '0 8px 20px -4px rgba(107, 10, 43, 0.38)',
+            dayIndigo: '0 8px 20px -4px rgba(55, 48, 163, 0.38)',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      color-scheme: light;
+    }
+
+    body {
+      background-color: #f8f5f6;
+      color: #1f171a;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    /* Rich Hero Gradient with subtle radial ambient highlight */
+    .hero-maroon-card {
+      background:
+        radial-gradient(120% 90% at 88% 12%, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0) 52%),
+        linear-gradient(135deg, #780d31 0%, #6b0a2b 52%, #4f061f 100%);
+    }
+
+    /* Smooth accordion animation */
+    .accordion-content {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+      opacity: 0;
+    }
+    .accordion-content.open {
+      grid-template-rows: 1fr;
+      opacity: 1;
+    }
+    .accordion-inner {
+      overflow: hidden;
+    }
+
+    /* Slide-out drawer */
+    #navDrawerBackdrop {
+      transition: opacity 0.22s ease;
+    }
+    #navDrawerPanel {
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Custom native date input trigger overlay */
+    .date-picker-wrapper {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+    }
+    .date-picker-wrapper input[type="date"] {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      cursor: pointer;
+    }
+    .date-picker-wrapper input[type="date"]::-webkit-calendar-picker-indicator {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      cursor: pointer;
+    }
+
+    /* Ultra-narrow scroll-snap polish for <360px screens */
+    .week-strip-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 0.45rem;
+    }
+    @media (max-width: 359px) {
+      .week-strip-grid {
+        display: flex;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        -webkit-overflow-scrolling: touch;
+        padding-bottom: 4px;
+      }
+      .week-strip-grid > button {
+        flex: 0 0 54px;
+        scroll-snap-align: start;
+      }
+    }
+
+    /* Subtle scrollbar */
+    .week-strip-grid::-webkit-scrollbar {
+      height: 4px;
+    }
+    .week-strip-grid::-webkit-scrollbar-thumb {
+      background: #e2d6da;
+      border-radius: 9999px;
+    }
+
+    /* Toast animation */
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(12px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .toast-enter {
+      animation: toastIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* Reduced motion support */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+
+    /* Focus rings */
+    button:focus-visible, a:focus-visible, [tabindex]:focus-visible {
+      outline: 2px solid #6b0a2b;
+      outline-offset: 2px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- ===================================================================== -->
+  <!-- 1. STICKY TOP NAVIGATION BAR (60px–64px, frosted white surface)       -->
+  <!-- ===================================================================== -->
+  <header class="sticky top-0 z-40 h-16 bg-white/90 backdrop-blur-md border-b border-line">
+    <div class="max-w-5xl mx-auto h-full px-4 sm:px-6 flex items-center justify-between gap-3">
+      <!-- Left: Hamburger + Brand -->
+      <div class="flex items-center gap-3 min-w-0">
+        <button
+          id="openDrawerBtn"
+          type="button"
+          onclick="toggleDrawer(true)"
+          aria-label="Open navigation menu"
+          aria-expanded="false"
+          aria-controls="navDrawerPanel"
+          class="w-10 h-10 rounded-xl bg-maroon-800 hover:bg-maroon-700 text-white flex items-center justify-center shadow-sm transition active:scale-95 shrink-0"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+
+        <div class="flex items-baseline gap-2 min-w-0">
+          <a href="index.html" class="font-display font-extrabold text-lg sm:text-[19px] tracking-tight text-ink hover:text-maroon-800 transition truncate">
+            Domain Head
+          </a>
+          <span class="hidden sm:inline text-xs font-medium text-[#75656b] whitespace-nowrap">
+            Housekeeping
+          </span>
+        </div>
+      </div>
+
+      <!-- Right: Crisp "← Overview" pill + DH avatar badge -->
+      <div class="flex items-center gap-2.5 shrink-0">
+        <a
+          href="index.html"
+          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white hover:bg-maroon-50 text-ink hover:text-maroon-800 text-xs sm:text-[13px] font-semibold border border-line transition whitespace-nowrap active:scale-95"
+        >
+          <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+          </svg>
+          Overview
+        </a>
+
+        <div
+          title="Domain Head Administrator"
+          class="w-10 h-10 rounded-full bg-maroon-800 text-white font-display font-bold text-sm flex items-center justify-center shadow-sm select-none shrink-0"
+        >
+          DH
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- SLIDE-OUT NAVIGATION DRAWER                                           -->
+  <!-- ===================================================================== -->
+  <div id="navDrawerContainer" class="fixed inset-0 z-50 pointer-events-none" aria-hidden="true">
+    <div
+      id="navDrawerBackdrop"
+      onclick="toggleDrawer(false)"
+      class="absolute inset-0 bg-[#1f171a]/40 backdrop-blur-[2px] opacity-0"
+    ></div>
+
+    <aside
+      id="navDrawerPanel"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Dashboard navigation"
+      class="relative w-72 max-w-[84vw] h-full bg-white border-r border-line shadow-2xl flex flex-col -translate-x-full"
+    >
+      <div class="h-16 px-5 border-b border-line flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-full bg-maroon-800 text-white flex items-center justify-center font-display font-bold text-xs">DH</div>
+          <div>
+            <p class="font-display font-bold text-sm text-ink leading-none">Domain Head</p>
+            <p class="text-[11px] text-[#75656b] mt-0.5">Housekeeping</p>
+          </div>
+        </div>
+        <button
+          type="button"
+          onclick="toggleDrawer(false)"
+          aria-label="Close navigation menu"
+          class="p-2 rounded-full text-[#75656b] hover:text-ink hover:bg-canvas transition"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <nav class="flex-1 overflow-y-auto p-3.5 space-y-1">
+        <p class="px-3 pt-1 pb-2 text-[11px] font-bold uppercase tracking-wider text-[#95848a]">Workspace</p>
+        <div id="drawerNavList" class="space-y-1">
+          <!-- Populated by JS -->
+        </div>
+      </nav>
+
+      <div class="p-4 border-t border-line bg-canvas/60">
+        <p class="text-[11px] font-medium text-[#75656b] leading-relaxed">
+          12 campus areas monitored<br />
+          Uniform shift: 7:30 AM – 5:00 PM
+        </p>
+      </div>
+    </aside>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MAIN CONTENT                                                          -->
+  <!-- ===================================================================== -->
+  <main class="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6 py-5 sm:py-7 space-y-5 sm:space-y-6">
+
+    <!-- =================================================================== -->
+    <!-- 2. HERO MAROON CARD                                                 -->
+    <!-- =================================================================== -->
+    <section class="hero-maroon-card rounded-3xl p-5 sm:p-7 text-white shadow-maroon space-y-5">
+      <!-- Top two crisp non-clipping frosted pills -->
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/14 border border-white/20 text-[11px] sm:text-xs font-semibold text-white/95 whitespace-nowrap backdrop-blur-sm">
+          <svg class="w-3.5 h-3.5 text-rose-200 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+          </svg>
+          Mon–Sat · Academic &amp; Admin
+        </span>
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-400/20 border border-indigo-200/30 text-[11px] sm:text-xs font-semibold text-indigo-100 whitespace-nowrap backdrop-blur-sm">
+          <svg class="w-3.5 h-3.5 text-indigo-200 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+          </svg>
+          Mon–Sun · Hostels
+        </span>
+      </div>
+
+      <!-- Heading & Subtitle -->
+      <div class="space-y-1.5">
+        <h1 class="font-display font-extrabold tracking-tight leading-tight text-white" style="font-size: clamp(1.6rem, 3.6vw, 2.25rem);">
+          Weekly Schedule &amp; Holidays
+        </h1>
+        <p class="text-sm sm:text-[15px] text-rose-100/90 max-w-2xl leading-relaxed">
+          Tap any day below to preview its live schedule mode across all 12 campus areas
+        </p>
+      </div>
+
+      <!-- Interactive Live Status Panel -->
+      <div class="rounded-2xl bg-white/10 border border-white/15 backdrop-blur-sm p-4 sm:p-5 space-y-3.5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <!-- Left: Selected Date + native date picker trigger -->
+          <div class="space-y-1">
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-rose-100/75">Selected Date</p>
+            <div class="flex flex-wrap items-center gap-2.5">
+              <div class="date-picker-wrapper group rounded-xl px-2.5 py-1 -ml-2.5 hover:bg-white/10 transition">
+                <span id="heroSelectedDateLong" class="font-display font-bold text-lg sm:text-xl text-white tracking-tight">
+                  Tuesday, 22 Dec 2026
+                </span>
+                <span class="ml-2 inline-flex items-center justify-center w-7 h-7 rounded-lg bg-white/15 group-hover:bg-white/25 text-white transition" aria-hidden="true">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+                    <line x1="16" y1="2" x2="16" y2="6" />
+                    <line x1="8" y1="2" x2="8" y2="6" />
+                    <line x1="3" y1="10" x2="21" y2="10" />
+                  </svg>
+                </span>
+                <input
+                  id="heroDateInput"
+                  type="date"
+                  value="2026-12-22"
+                  aria-label="Choose a date to preview its weekly schedule"
+                  onchange="handleDateInputChange(this.value)"
+                />
+              </div>
+              <span id="heroSelectedDateDMY" class="text-xs font-semibold tabular-nums text-rose-100/85 bg-white/10 px-2.5 py-1 rounded-lg">
+                22-12-2026
+              </span>
+            </div>
+          </div>
+
+          <!-- Right: Live Status Badge -->
+          <div class="flex sm:flex-col sm:items-end gap-1.5">
+            <span
+              id="heroStatusBadge"
+              class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-colors duration-300 bg-emerald-400/20 text-emerald-100 border border-emerald-300/30"
+            >
+              <span id="heroStatusDot" class="w-2 h-2 rounded-full bg-emerald-300"></span>
+              <span id="heroStatusText">All Teams · 12/12 Areas</span>
+            </span>
+          </div>
+        </div>
+
+        <!-- Thin Progress Bar showing active area ratio -->
+        <div class="space-y-1.5">
+          <div class="w-full h-2 rounded-full bg-black/20 overflow-hidden">
+            <div
+              id="heroProgressBar"
+              class="h-full rounded-full transition-all duration-500 ease-out bg-gradient-to-r from-rose-300 to-emerald-300"
+              style="width: 100%;"
+            ></div>
+          </div>
+          <div class="flex items-center justify-between text-[11px] font-medium text-rose-100/85">
+            <span id="heroProgressLabel">100% campus coverage active</span>
+            <span id="heroProgressSub">0 areas on weekly holiday</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- 3. WEEKLY CALENDAR STRIP CARD                                       -->
+    <!-- =================================================================== -->
+    <section class="bg-white rounded-3xl border border-line shadow-card p-5 sm:p-6 space-y-5">
+      <!-- Header Row: Title + Single-line Hostel 7d/wk Pill -->
+      <div class="flex flex-col gap-3">
+        <div class="flex items-center justify-between gap-3">
+          <h2 class="font-display font-bold text-lg sm:text-xl text-ink tracking-tight">
+            Weekly Calendar Strip
+          </h2>
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#eef2ff] text-[#3730a3] border border-[#c7d2fe] text-xs font-bold whitespace-nowrap shrink-0">
+            <span class="w-1.5 h-1.5 rounded-full bg-[#4f46e5]"></span>
+            Hostels 7d/wk
+          </span>
+        </div>
+
+        <!-- Clean inline Shift Metadata Row -->
+        <div class="flex flex-wrap items-center gap-2 text-xs text-[#5d4f54]">
+          <span class="inline-flex items-center gap-1.5 font-semibold text-ink">
+            <svg class="w-3.5 h-3.5 text-maroon-800 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="9" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 7v5l3 2" />
+            </svg>
+            Uniform Shift: 7:30 AM – 5:00 PM
+          </span>
+          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-canvas border border-line font-semibold text-[#5d4f54] tabular-nums">
+            In 7:30 AM
+          </span>
+          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-canvas border border-line font-semibold text-[#5d4f54] tabular-nums">
+            Out 5:00 PM
+          </span>
+        </div>
+      </div>
+
+      <!-- Week Navigation Controls -->
+      <div class="flex flex-wrap items-center justify-between gap-2.5 pt-1 border-t border-line">
+        <div class="flex items-center gap-2">
+          <button
+            type="button"
+            onclick="shiftWeek(-7)"
+            aria-label="Previous week"
+            class="w-9 h-9 rounded-full border border-line bg-white hover:bg-canvas text-ink flex items-center justify-center transition active:scale-95"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+            </svg>
+          </button>
+          <span id="weekRangeLabel" class="text-sm font-bold text-ink tabular-nums px-1">
+            Dec 21 – Dec 27, 2026
+          </span>
+          <button
+            type="button"
+            onclick="shiftWeek(7)"
+            aria-label="Next week"
+            class="w-9 h-9 rounded-full border border-line bg-white hover:bg-canvas text-ink flex items-center justify-center transition active:scale-95"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+            </svg>
+          </button>
+        </div>
+
+        <button
+          id="resetToDefaultBtn"
+          type="button"
+          onclick="jumpToDefaultDate()"
+          class="hidden items-center gap-1.5 px-3 py-1.5 rounded-full bg-maroon-50 hover:bg-maroon-100 text-maroon-800 border border-maroon-100 text-xs font-semibold transition active:scale-95 whitespace-nowrap"
+        >
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6" />
+          </svg>
+          Jump to 22 Dec
+        </button>
+      </div>
+
+      <!-- Balanced 7-Day Horizontal Calendar Strip -->
+      <div id="weekStrip" class="week-strip-grid" role="group" aria-label="Days of the week">
+        <!-- Populated dynamically by JS -->
+      </div>
+
+      <!-- Dynamic Live Day Status Banner -->
+      <div
+        id="liveDayBanner"
+        class="rounded-2xl p-3.5 sm:p-4 border transition-colors duration-300 flex items-center justify-between gap-3 bg-[#ecfdf5] border-[#a7f3d0]"
+      >
+        <div class="flex items-start gap-2.5 min-w-0">
+          <span id="bannerDot" class="w-2.5 h-2.5 rounded-full bg-[#047857] mt-1.5 shrink-0"></span>
+          <div class="min-w-0">
+            <p id="bannerTitle" class="text-sm font-bold text-[#065f46] leading-snug">
+              Tuesday, Dec 22 · Regular Working Day
+            </p>
+            <p id="bannerSubtitle" class="text-xs text-[#047857] mt-0.5 leading-relaxed">
+              12 of 12 campus areas active · Standard check-in 7:30 AM
+            </p>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          onclick="copyDaySummary()"
+          title="Copy day schedule summary"
+          aria-label="Copy day schedule summary"
+          class="w-9 h-9 rounded-xl bg-white/80 hover:bg-white border border-black/5 text-ink flex items-center justify-center shadow-xs transition active:scale-95 shrink-0"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1" />
+          </svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- 4. TEAM OPERATIONS CARDS (Filter Bar + 1-col Mobile / 2-col Desktop)-->
+    <!-- =================================================================== -->
+    <section class="space-y-4">
+      <!-- Compact Section Row & Filter Pill Bar -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex items-center gap-2">
+          <h2 class="font-display font-bold text-base sm:text-lg text-ink tracking-tight">
+            Campus Area Teams (12)
+          </h2>
+        </div>
+
+        <div class="inline-flex items-center bg-white p-1 rounded-full border border-line shadow-xs self-start sm:self-auto" role="tablist" aria-label="Filter teams by status">
+          <button
+            id="filterBtnAll"
+            type="button"
+            role="tab"
+            aria-selected="true"
+            onclick="setTeamFilter('all')"
+            class="px-3.5 py-1.5 rounded-full text-xs font-semibold transition whitespace-nowrap bg-maroon-800 text-white shadow-xs"
+          >
+            All (12)
+          </button>
+          <button
+            id="filterBtnActive"
+            type="button"
+            role="tab"
+            aria-selected="false"
+            onclick="setTeamFilter('active')"
+            class="px-3.5 py-1.5 rounded-full text-xs font-semibold transition whitespace-nowrap text-[#5d4f54] hover:text-ink"
+          >
+            Active (12)
+          </button>
+          <button
+            id="filterBtnHoliday"
+            type="button"
+            role="tab"
+            aria-selected="false"
+            onclick="setTeamFilter('holiday')"
+            class="px-3.5 py-1.5 rounded-full text-xs font-semibold transition whitespace-nowrap text-[#5d4f54] hover:text-ink"
+          >
+            Holiday (0)
+          </button>
+        </div>
+      </div>
+
+      <!-- Cards Grid -->
+      <div id="teamCardsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
+        <!-- Populated dynamically by JS -->
+      </div>
+
+      <!-- Empty Filter State (shown only when e.g. Holiday filter selected on Mon–Sat) -->
+      <div
+        id="emptyFilterState"
+        class="hidden bg-white rounded-3xl border border-dashed border-[#d8ccd0] p-8 text-center space-y-2"
+      >
+        <p class="font-display font-bold text-sm text-ink">No teams on weekly holiday today</p>
+        <p class="text-xs text-[#6f5e64]">All 12 campus areas operate normally on Mon–Sat. Tap Sunday to preview the weekly holiday mode.</p>
+        <button
+          type="button"
+          onclick="setTeamFilter('all')"
+          class="mt-2 inline-flex px-4 py-1.5 rounded-full bg-maroon-50 hover:bg-maroon-100 text-maroon-800 text-xs font-semibold transition"
+        >
+          Show All Teams (12)
+        </button>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- 5. FOOTER SUMMARY NOTE                                              -->
+    <!-- =================================================================== -->
+    <footer class="pt-2 pb-6 text-center">
+      <p class="inline-flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-xs font-medium text-[#75656b]">
+        <span>12 campus areas total</span>
+        <span aria-hidden="true">·</span>
+        <span class="text-[#3730a3] font-semibold">2 Hostel (7d/wk)</span>
+        <span aria-hidden="true">·</span>
+        <span class="text-maroon-800 font-semibold">10 Academic, Admin &amp; Other (6d/wk)</span>
+      </p>
+    </footer>
+  </main>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-[60] flex flex-col gap-2 max-w-xs sm:max-w-sm w-full px-4 sm:px-0 pointer-events-none" aria-live="polite"></div>
+
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT APPLICATION LOGIC                                          -->
+  <!-- ===================================================================== -->
+  <script>
+    // Default anchor date: Tuesday, 22 Dec 2026 (matches screenshot)
+    const DEFAULT_DATE_STR = '2026-12-22';
+
+    const DRAWER_ITEMS = [
+      { label: 'Overview', href: 'index.html', active: false },
+      { label: 'Campus Areas', href: 'campus-areas.html', active: false },
+      { label: 'Restroom Cycles', href: 'restroom-cycles.html', active: false },
+      { label: 'Daily Routine Timelines', href: 'daily-routine.html', active: false },
+      { label: 'Weekly Schedule', href: 'weekly-schedule.html', active: true },
+      { label: 'Quarterly Schedule', href: 'quarterly-schedule.html', active: false },
+    ];
+
+    const TEAMS = [
+      {
+        id: 'hostel',
+        title: 'Hostel Operations Team (Boys & Girls)',
+        areaCount: 2,
+        cadenceBadge: '2 Areas · 7d/wk',
+        description: '7 days a week (Mon–Sun) · No Sunday holiday; continuous coverage required.',
+        areas: ['Boys Hostel', 'Girls Hostel'],
+        details: {
+          checkIn: '7:30 AM',
+          checkOut: '5:00 PM',
+          pattern: 'Mon–Sun (7 days)',
+          holidayRule: 'No weekly holiday',
+          areaCountLabel: '2 campus areas',
+        },
+        alwaysActive: true,
+      },
+      {
+        id: 'academic',
+        title: 'Academic, Admin & Other Facilities Team',
+        areaCount: 10,
+        cadenceBadge: '10 Areas · 6d/wk',
+        description: '6 days a week (Mon–Sat) · Sunday is an official weekly holiday.',
+        areas: ['6 Academic Blocks', 'Old Admin (CEO)', 'New Admin (Principal)', 'Health Center', 'Temple'],
+        details: {
+          checkIn: '7:30 AM',
+          checkOut: '5:00 PM',
+          pattern: 'Mon–Sat (6 days)',
+          holidayRule: 'Sunday closed',
+          areaCountLabel: '10 campus areas',
+        },
+        alwaysActive: false,
+      },
+    ];
+
+    // App State
+    let selectedDate = parseISODate(DEFAULT_DATE_STR);
+    let currentFilter = 'all'; // 'all' | 'active' | 'holiday'
+    let expandedAccordions = { hostel: false, academic: false };
+
+    // ==================== DATE HELPERS ====================
+    function parseISODate(iso) {
+      const [y, m, d] = iso.split('-').map(Number);
+      return new Date(y, m - 1, d);
+    }
+
+    function toISODate(date) {
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, '0');
+      const d = String(date.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function toDMY(date) {
+      const d = String(date.getDate()).padStart(2, '0');
+      const m = String(date.getMonth() + 1).padStart(2, '0');
+      const y = date.getFullYear();
+      return `${d}-${m}-${y}`;
+    }
+
+    function getMondayOfWeek(date) {
+      const d = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+      const day = d.getDay(); // 0 = Sun, 1 = Mon ...
+      const diff = day === 0 ? -6 : 1 - day;
+      d.setDate(d.getDate() + diff);
+      return d;
+    }
+
+    function isSameDay(a, b) {
+      return a.getFullYear() === b.getFullYear() &&
+             a.getMonth() === b.getMonth() &&
+             a.getDate() === b.getDate();
+    }
+
+    function isSunday(date) {
+      return date.getDay() === 0;
+    }
+
+    // ==================== NAVIGATION DRAWER ====================
+    function renderDrawerNav() {
+      const list = document.getElementById('drawerNavList');
+      list.innerHTML = DRAWER_ITEMS.map(item => `
+        <a
+          href="${item.href}"
+          class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold transition ${
+            item.active
+              ? 'bg-maroon-50 text-maroon-800 border border-maroon-100'
+              : 'text-[#4f4247] hover:bg-canvas hover:text-ink border border-transparent'
+          }"
+        >
+          <span>${item.label}</span>
+          ${item.active ? '<span class="w-2 h-2 rounded-full bg-maroon-800"></span>' : ''}
+        </a>
+      `).join('');
+    }
+
+    function toggleDrawer(open) {
+      const container = document.getElementById('navDrawerContainer');
+      const backdrop = document.getElementById('navDrawerBackdrop');
+      const panel = document.getElementById('navDrawerPanel');
+      const trigger = document.getElementById('openDrawerBtn');
+
+      trigger.setAttribute('aria-expanded', String(open));
+      container.setAttribute('aria-hidden', String(!open));
+
+      if (open) {
+        container.classList.remove('pointer-events-none');
+        backdrop.classList.remove('opacity-0');
+        backdrop.classList.add('opacity-100');
+        panel.classList.remove('-translate-x-full');
+        panel.classList.add('translate-x-0');
+      } else {
+        backdrop.classList.remove('opacity-100');
+        backdrop.classList.add('opacity-0');
+        panel.classList.remove('translate-x-0');
+        panel.classList.add('-translate-x-full');
+        setTimeout(() => {
+          if (panel.classList.contains('-translate-x-full')) {
+            container.classList.add('pointer-events-none');
+          }
+        }, 280);
+      }
+    }
+
+    // ==================== DATE & WEEK CONTROLS ====================
+    function handleDateInputChange(val) {
+      if (!val) return;
+      selectedDate = parseISODate(val);
+      renderAll();
+    }
+
+    function selectDay(iso) {
+      selectedDate = parseISODate(iso);
+      renderAll();
+    }
+
+    function shiftWeek(days) {
+      selectedDate = new Date(selectedDate.getFullYear(), selectedDate.getMonth(), selectedDate.getDate() + days);
+      renderAll();
+    }
+
+    function jumpToDefaultDate() {
+      selectedDate = parseISODate(DEFAULT_DATE_STR);
+      renderAll();
+      showToast('Returned to Tuesday, 22 Dec 2026');
+    }
+
+    function setTeamFilter(filter) {
+      currentFilter = filter;
+      renderTeams();
+    }
+
+    function toggleAccordion(teamId) {
+      expandedAccordions[teamId] = !expandedAccordions[teamId];
+      renderTeams();
+    }
+
+    // ==================== RENDER FUNCTIONS ====================
+    function renderHero() {
+      const sun = isSunday(selectedDate);
+      const dayLong = selectedDate.toLocaleDateString('en-US', { weekday: 'long' });
+      const monthShort = selectedDate.toLocaleDateString('en-US', { month: 'short' });
+      const dayNum = selectedDate.getDate();
+      const year = selectedDate.getFullYear();
+
+      document.getElementById('heroSelectedDateLong').textContent = `${dayLong}, ${dayNum} ${monthShort} ${year}`;
+      document.getElementById('heroSelectedDateDMY').textContent = toDMY(selectedDate);
+      document.getElementById('heroDateInput').value = toISODate(selectedDate);
+
+      const badge = document.getElementById('heroStatusBadge');
+      const dot = document.getElementById('heroStatusDot');
+      const text = document.getElementById('heroStatusText');
+      const bar = document.getElementById('heroProgressBar');
+      const label = document.getElementById('heroProgressLabel');
+      const sub = document.getElementById('heroProgressSub');
+
+      if (sun) {
+        badge.className = 'inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-colors duration-300 bg-indigo-400/25 text-indigo-100 border border-indigo-200/35';
+        dot.className = 'w-2 h-2 rounded-full bg-indigo-200';
+        text.textContent = 'Hostel Only · 2/12 Areas';
+        bar.style.width = '17%';
+        bar.className = 'h-full rounded-full transition-all duration-500 ease-out bg-gradient-to-r from-sky-300 to-indigo-300';
+        label.textContent = '17% campus coverage active';
+        sub.textContent = '10 areas on weekly holiday';
+      } else {
+        badge.className = 'inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-colors duration-300 bg-emerald-400/20 text-emerald-100 border border-emerald-300/30';
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-300';
+        text.textContent = 'All Teams · 12/12 Areas';
+        bar.style.width = '100%';
+        bar.className = 'h-full rounded-full transition-all duration-500 ease-out bg-gradient-to-r from-rose-300 to-emerald-300';
+        label.textContent = '100% campus coverage active';
+        sub.textContent = '0 areas on weekly holiday';
+      }
+    }
+
+    function renderWeekStrip() {
+      const monday = getMondayOfWeek(selectedDate);
+      const sunday = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + 6);
+      const defaultDate = parseISODate(DEFAULT_DATE_STR);
+
+      // Week range label
+      const startFmt = monday.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+      const endFmt = sunday.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+      document.getElementById('weekRangeLabel').textContent = `${startFmt} – ${endFmt}, ${sunday.getFullYear()}`;
+
+      // Show "Jump to 22 Dec" chip when outside default week or different day
+      const defaultMonday = getMondayOfWeek(defaultDate);
+      const resetBtn = document.getElementById('resetToDefaultBtn');
+      const isDefaultWeek = isSameDay(monday, defaultMonday);
+      if (!isDefaultWeek) {
+        resetBtn.classList.remove('hidden');
+        resetBtn.classList.add('inline-flex');
+      } else {
+        resetBtn.classList.add('hidden');
+        resetBtn.classList.remove('inline-flex');
+      }
+
+      // Render 7 day tiles
+      const strip = document.getElementById('weekStrip');
+      const shortNames = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+      let html = '';
+
+      for (let i = 0; i < 7; i++) {
+        const d = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + i);
+        const iso = toISODate(d);
+        const selected = isSameDay(d, selectedDate);
+        const sun = i === 6;
+
+        let tileClass = '';
+        let dotClass = '';
+        let subTextClass = '';
+
+        if (selected && sun) {
+          tileClass = 'bg-[#3730a3] text-white border-[#312e81] shadow-dayIndigo';
+          dotClass = 'bg-indigo-200';
+          subTextClass = 'text-indigo-100';
+        } else if (selected && !sun) {
+          tileClass = 'bg-maroon-800 text-white border-maroon-900 shadow-dayActive';
+          dotClass = 'bg-emerald-300';
+          subTextClass = 'text-rose-100';
+        } else if (!selected && sun) {
+          tileClass = 'bg-[#eef2ff] text-[#312e81] border-dashed border-[#a5b4fc] hover:bg-[#e0e7ff]';
+          dotClass = 'bg-[#4f46e5]';
+          subTextClass = 'text-[#3730a3]';
+        } else {
+          tileClass = 'bg-[#fbf9fa] text-ink border-line hover:bg-maroon-50/60 hover:border-maroon-100';
+          dotClass = 'bg-emerald-500';
+          subTextClass = 'text-[#6f5e64]';
+        }
+
+        const ariaLabel = `${d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })} — ${sun ? 'Hostel Only' : 'All Teams active'}`;
+
+        html += `
+          <button
+            type="button"
+            onclick="selectDay('${iso}')"
+            onkeydown="handleDayKeydown(event, '${iso}')"
+            aria-pressed="${selected}"
+            aria-label="${ariaLabel}"
+            class="min-h-[78px] sm:min-h-[86px] rounded-2xl border px-1.5 py-2.5 flex flex-col items-center justify-between transition-all duration-200 active:scale-[0.97] ${tileClass}"
+          >
+            <span class="text-[11px] font-semibold leading-none ${selected ? 'text-white/90' : sun ? 'text-[#4338ca]' : 'text-[#75656b]'}">
+              ${shortNames[i]}
+            </span>
+            <span class="font-display font-extrabold text-lg sm:text-xl leading-none tabular-nums my-1">
+              ${d.getDate()}
+            </span>
+            <span class="inline-flex items-center justify-center gap-1 text-[10px] sm:text-[11px] font-semibold leading-none whitespace-nowrap ${subTextClass}">
+              <span class="w-1.5 h-1.5 rounded-full shrink-0 ${dotClass}"></span>
+              <span class="hidden min-[480px]:inline">${sun ? 'Hostel Only' : 'All Teams'}</span>
+              <span class="min-[480px]:hidden">${sun ? 'Hostel' : 'All'}</span>
+            </span>
+          </button>
+        `;
+      }
+
+      strip.innerHTML = html;
+
+      // Update live day status banner
+      const sun = isSunday(selectedDate);
+      const dayLong = selectedDate.toLocaleDateString('en-US', { weekday: 'long' });
+      const monthShort = selectedDate.toLocaleDateString('en-US', { month: 'short' });
+      const dateShort = `${dayLong}, ${monthShort} ${selectedDate.getDate()}`;
+
+      const banner = document.getElementById('liveDayBanner');
+      const dot = document.getElementById('bannerDot');
+      const title = document.getElementById('bannerTitle');
+      const subtitle = document.getElementById('bannerSubtitle');
+
+      if (sun) {
+        banner.className = 'rounded-2xl p-3.5 sm:p-4 border transition-colors duration-300 flex items-center justify-between gap-3 bg-[#eef2ff] border-[#c7d2fe]';
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-[#4f46e5] mt-1.5 shrink-0';
+        title.className = 'text-sm font-bold text-[#312e81] leading-snug';
+        title.textContent = `${dateShort} · Official Weekly Holiday`;
+        subtitle.className = 'text-xs text-[#3730a3] mt-0.5 leading-relaxed';
+        subtitle.textContent = '2 hostel areas active · 10 academic/admin areas closed';
+      } else {
+        banner.className = 'rounded-2xl p-3.5 sm:p-4 border transition-colors duration-300 flex items-center justify-between gap-3 bg-[#ecfdf5] border-[#a7f3d0]';
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-[#047857] mt-1.5 shrink-0';
+        title.className = 'text-sm font-bold text-[#065f46] leading-snug';
+        title.textContent = `${dateShort} · Regular Working Day`;
+        subtitle.className = 'text-xs text-[#047857] mt-0.5 leading-relaxed';
+        subtitle.textContent = '12 of 12 campus areas active · Standard check-in 7:30 AM';
+      }
+    }
+
+    function handleDayKeydown(e, iso) {
+      if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        const d = parseISODate(iso);
+        d.setDate(d.getDate() + 1);
+        selectDay(toISODate(d));
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        const d = parseISODate(iso);
+        d.setDate(d.getDate() - 1);
+        selectDay(toISODate(d));
+      }
+    }
+
+    function renderTeams() {
+      const sun = isSunday(selectedDate);
+      const activeAreas = sun ? 2 : 12;
+      const holidayAreas = sun ? 10 : 0;
+
+      // Update Filter Pill counts & styles
+      const btnAll = document.getElementById('filterBtnAll');
+      const btnActive = document.getElementById('filterBtnActive');
+      const btnHoliday = document.getElementById('filterBtnHoliday');
+
+      btnAll.textContent = 'All (12)';
+      btnActive.textContent = `Active (${activeAreas})`;
+      btnHoliday.textContent = `Holiday (${holidayAreas})`;
+
+      [
+        { el: btnAll, key: 'all' },
+        { el: btnActive, key: 'active' },
+        { el: btnHoliday, key: 'holiday' },
+      ].forEach(({ el, key }) => {
+        const isSelected = currentFilter === key;
+        el.setAttribute('aria-selected', String(isSelected));
+        el.className = isSelected
+          ? 'px-3.5 py-1.5 rounded-full text-xs font-semibold transition whitespace-nowrap bg-maroon-800 text-white shadow-xs'
+          : 'px-3.5 py-1.5 rounded-full text-xs font-semibold transition whitespace-nowrap text-[#5d4f54] hover:text-ink';
+      });
+
+      const visibleTeams = TEAMS.filter(team => {
+        const teamOnHoliday = sun && !team.alwaysActive;
+        if (currentFilter === 'active') return !teamOnHoliday;
+        if (currentFilter === 'holiday') return teamOnHoliday;
+        return true;
+      });
+
+      const grid = document.getElementById('teamCardsGrid');
+      const empty = document.getElementById('emptyFilterState');
+
+      if (visibleTeams.length === 0) {
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+
+      grid.innerHTML = visibleTeams.map(team => {
+        const isHoliday = sun && !team.alwaysActive;
+        const isHostel = team.id === 'hostel';
+        const isOpen = !!expandedAccordions[team.id];
+
+        const cardClasses = isHoliday
+          ? 'bg-[#f8f9fb] border-dashed border-[#cbd5e1]'
+          : isHostel
+            ? 'bg-white border-[#dbe4ff] hover:border-[#c7d2fe]'
+            : 'bg-white border-line hover:border-[#dfd3d7]';
+
+        const iconBoxClasses = isHoliday
+          ? 'bg-[#f1f5f9] text-[#64748b]'
+          : isHostel
+            ? 'bg-[#eef2ff] text-[#3730a3]'
+            : 'bg-maroon-50 text-maroon-800';
+
+        const iconSvg = isHostel
+          ? `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>`
+          : `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>`;
+
+        const statusBadge = isHoliday
+          ? `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-[#fef3c7] text-[#92400e] border border-[#fde68a] whitespace-nowrap"><span class="w-1.5 h-1.5 rounded-full bg-[#d97706]"></span>Off Duty · Holiday</span>`
+          : isHostel
+            ? `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-[#ecfdf5] text-[#047857] border border-[#a7f3d0] whitespace-nowrap"><span class="w-1.5 h-1.5 rounded-full bg-[#047857]"></span>Active · Continuous</span>`
+            : `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-[#ecfdf5] text-[#047857] border border-[#a7f3d0] whitespace-nowrap"><span class="w-1.5 h-1.5 rounded-full bg-[#047857]"></span>Active Today</span>`;
+
+        const chipClasses = isHoliday
+          ? 'bg-white text-[#64748b] border-[#e2e8f0]'
+          : isHostel
+            ? 'bg-[#eef2ff]/80 text-[#3730a3] border-[#c7d2fe]'
+            : 'bg-canvas text-[#4f4247] border-line';
+
+        return `
+          <article class="rounded-3xl border shadow-card p-5 sm:p-6 flex flex-col gap-4 transition-all duration-300 ${cardClasses}">
+            <!-- Top Row: Icon + Title + Meta -->
+            <div class="flex items-start justify-between gap-3">
+              <div class="flex items-start gap-3 min-w-0">
+                <div class="w-11 h-11 rounded-xl flex items-center justify-center shrink-0 ${iconBoxClasses}">
+                  ${iconSvg}
+                </div>
+                <div class="min-w-0">
+                  <h3 class="font-display font-bold text-base leading-snug ${isHoliday ? 'text-[#475569]' : 'text-ink'}">
+                    ${team.title}
+                  </h3>
+                  <div class="flex flex-wrap items-center gap-2 mt-1.5">
+                    <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold ${isHoliday ? 'bg-slate-200/70 text-[#475569]' : isHostel ? 'bg-[#eef2ff] text-[#3730a3]' : 'bg-maroon-50 text-maroon-800'}">
+                      ${team.cadenceBadge}
+                    </span>
+                    ${statusBadge}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Holiday Notice (Sunday only for Academic/Admin) -->
+            ${isHoliday ? `
+              <div class="rounded-xl bg-[#fffbeb] border border-[#fde68a] px-3.5 py-2.5 text-xs font-medium text-[#92400e] flex items-center gap-2">
+                <svg class="w-4 h-4 text-[#d97706] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <circle cx="12" cy="12" r="9"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4m0 4h.01"/>
+                </svg>
+                <span>Closed today for official weekly holiday · Resumes Monday 7:30 AM</span>
+              </div>
+            ` : ''}
+
+            <!-- Concise Copy -->
+            <p class="text-sm leading-relaxed ${isHoliday ? 'text-[#64748b]' : 'text-[#5d4f54]'}">
+              ${team.description}
+            </p>
+
+            <!-- Structured Area Chips -->
+            <div class="flex flex-wrap gap-2">
+              ${team.areas.map(area => `
+                <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold border ${chipClasses}">
+                  ${area}
+                </span>
+              `).join('')}
+            </div>
+
+            <!-- Expandable Shift Details Accordion -->
+            <div class="mt-auto pt-3 border-t ${isHoliday ? 'border-[#e2e8f0]' : 'border-line'}">
+              <button
+                type="button"
+                onclick="toggleAccordion('${team.id}')"
+                aria-expanded="${isOpen}"
+                class="w-full flex items-center justify-between text-xs font-bold ${isHoliday ? 'text-[#475569]' : isHostel ? 'text-[#3730a3]' : 'text-maroon-800'} hover:opacity-80 transition py-1"
+              >
+                <span>${isOpen ? 'Hide shift details' : 'View shift details'}</span>
+                <svg class="w-4 h-4 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                </svg>
+              </button>
+
+              <div class="accordion-content ${isOpen ? 'open' : ''}">
+                <div class="accordion-inner">
+                  <dl class="grid grid-cols-2 gap-x-4 gap-y-2.5 pt-3 text-xs">
+                    <div class="rounded-xl bg-canvas/80 p-2.5 border border-line/70">
+                      <dt class="text-[#75656b] font-medium">Check-In</dt>
+                      <dd class="font-bold text-ink mt-0.5 tabular-nums">${team.details.checkIn}</dd>
+                    </div>
+                    <div class="rounded-xl bg-canvas/80 p-2.5 border border-line/70">
+                      <dt class="text-[#75656b] font-medium">Check-Out</dt>
+                      <dd class="font-bold text-ink mt-0.5 tabular-nums">${team.details.checkOut}</dd>
+                    </div>
+                    <div class="rounded-xl bg-canvas/80 p-2.5 border border-line/70">
+                      <dt class="text-[#75656b] font-medium">Weekly Pattern</dt>
+                      <dd class="font-bold text-ink mt-0.5">${team.details.pattern}</dd>
+                    </div>
+                    <div class="rounded-xl bg-canvas/80 p-2.5 border border-line/70">
+                      <dt class="text-[#75656b] font-medium">Holiday Rule</dt>
+                      <dd class="font-bold text-ink mt-0.5">${team.details.holidayRule}</dd>
+                    </div>
+                    <div class="col-span-2 rounded-xl bg-canvas/80 p-2.5 border border-line/70 flex items-center justify-between">
+                      <dt class="text-[#75656b] font-medium">Area Count</dt>
+                      <dd class="font-bold text-ink">${team.details.areaCountLabel}</dd>
+                    </div>
+                  </dl>
+                </div>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    // ==================== COPY & TOAST ====================
+    function copyDaySummary() {
+      const sun = isSunday(selectedDate);
+      const dayLong = selectedDate.toLocaleDateString('en-US', { weekday: 'long' });
+      const monthShort = selectedDate.toLocaleDateString('en-US', { month: 'short' });
+      const dmy = toDMY(selectedDate);
+
+      const summary = sun
+        ? `${dayLong}, ${selectedDate.getDate()} ${monthShort} ${selectedDate.getFullYear()} (${dmy}) — Official Weekly Holiday. Hostel Only (2/12 areas active: Boys Hostel, Girls Hostel). Academic, Admin & Other (10 areas) closed. Shift: 7:30 AM – 5:00 PM.`
+        : `${dayLong}, ${selectedDate.getDate()} ${monthShort} ${selectedDate.getFullYear()} (${dmy}) — Regular Working Day. All Teams active (12/12 campus areas). Uniform Shift: 7:30 AM – 5:00 PM.`;
+
+      const ta = document.createElement('textarea');
+      ta.value = summary;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('Day schedule summary copied!');
+      } catch (e) {
+        showToast('Could not copy summary.');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function showToast(message) {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      toast.className = 'pointer-events-auto toast-enter bg-[#1f171a] text-white px-4 py-2.5 rounded-xl shadow-lg text-xs font-semibold flex items-center gap-2';
+      toast.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0"></span><span>${message}</span>`;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(8px)';
+        toast.style.transition = 'all 0.2s ease';
+        setTimeout(() => toast.remove(), 220);
+      }, 2800);
+    }
+
+    // Close drawer with Escape key
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        toggleDrawer(false);
+      }
+    });
+
+    function renderAll() {
+      renderHero();
+      renderWeekStrip();
+      renderTeams();
+    }
+
+    // Initialize App
+    renderDrawerNav();
+    renderAll();
+  </script>
+</body>
+</html>
