@@ -37,6 +37,8 @@
     .glass-bar { background: rgba(255, 255, 255, 0.88); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
     @keyframes popIn { 0% { transform: scale(0.90); opacity: 0.5; } 60% { transform: scale(1.04); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
     .animate-pop { animation: popIn 0.28s cubic-bezier(0.34, 1.56, 0.64, 1); }
+    #navDrawerBackdrop { transition: opacity 0.22s ease; }
+    #navDrawerPanel { transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1); }
   </style>
 </head>
 <body class="min-h-screen flex flex-col antialiased pb-12">
@@ -45,7 +47,7 @@
   <header class="sticky top-0 z-40 glass-bar border-b border-brand-border">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
       <div class="flex items-center gap-2.5 shrink-0">
-        <button id="menuToggleBtn" onclick="toggleNavMenu(event)" class="w-9 h-9 rounded-xl bg-brand text-white flex items-center justify-center shadow-sm hover:scale-105 active:scale-95 transition-all duration-200" aria-label="Open navigation menu" aria-expanded="false">
+        <button id="openDrawerBtn" onclick="toggleDrawer(true)" class="w-9 h-9 rounded-xl bg-brand text-white flex items-center justify-center shadow-sm hover:scale-105 active:scale-95 transition-all duration-200" aria-label="Open navigation menu" aria-expanded="false">
           <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
             <line x1="4" y1="6" x2="20" y2="6" />
             <line x1="4" y1="12" x2="20" y2="12" />
@@ -68,57 +70,35 @@
     </div>
   </header>
 
-  <!-- Full-Page Operations Menu Overlay -->
-  <div id="navMenuDropdown" class="hidden fixed inset-0 top-16 z-50 bg-[#FAF9FA]/95 backdrop-blur-md overflow-y-auto animate-pop">
-    <div class="max-w-3xl mx-auto px-4 sm:px-6 py-6 sm:py-10 space-y-5">
-      <div class="flex items-center justify-between border-b border-brand-border pb-4">
-        <div>
-          <p class="text-xs font-extrabold text-brand uppercase tracking-wider">Operations Menu</p>
-          <h2 class="text-xl sm:text-2xl font-extrabold text-ink mt-0.5">Housekeeping Schedules &amp; Areas</h2>
-          <p class="text-xs text-muted mt-0.5">41 Staff · 12 Campus Areas</p>
+  <!-- Slide-Over Navigation Drawer -->
+  <div id="navDrawerContainer" class="fixed inset-0 z-50 pointer-events-none" aria-hidden="true">
+    <div id="navDrawerBackdrop" onclick="toggleDrawer(false)" class="absolute inset-0 bg-[#1f171a]/40 backdrop-blur-[2px] opacity-0"></div>
+    <aside id="navDrawerPanel" role="dialog" aria-modal="true" aria-label="Dashboard navigation" class="relative w-72 max-w-[84vw] h-full bg-white border-r border-brand-border shadow-2xl flex flex-col -translate-x-full">
+      <div class="h-16 px-5 border-b border-brand-border flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-full bg-brand text-white flex items-center justify-center font-bold text-xs">DH</div>
+          <div>
+            <p class="font-bold text-sm text-ink leading-none">Domain Head</p>
+            <p class="text-[11px] text-[#75656b] mt-0.5">Housekeeping</p>
+          </div>
         </div>
-        <button onclick="closeNavMenu()" class="w-10 h-10 rounded-full bg-white border border-brand-border hover:bg-brand-soft text-ink hover:text-brand flex items-center justify-center shadow-card transition-all" aria-label="Close menu">
-          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        <button type="button" onclick="toggleDrawer(false)" aria-label="Close navigation menu" class="p-2 rounded-full text-[#75656b] hover:text-ink hover:bg-[#FAF9FA] transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
         </button>
       </div>
-      <nav class="grid grid-cols-1 gap-3" aria-label="Operations pages">
-        <a href="campus-areas.html" class="flex items-center justify-between p-4 sm:p-5 rounded-2xl bg-brand-soft border-2 border-brand shadow-card transition-all">
-          <div>
-            <span class="text-base font-extrabold text-brand block">Campus Areas</span>
-            <span class="text-xs text-muted mt-0.5 block">12 Designated Areas · 4 Facility Tiers</span>
-          </div>
-          <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-brand text-white">Active</span>
-        </a>
-        <a href="restroom-cycles.html" class="flex items-center justify-between p-4 sm:p-5 rounded-2xl bg-white border border-brand-border hover:border-brand hover:bg-brand-soft/60 shadow-card transition-all group">
-          <div>
-            <span class="text-base font-extrabold text-ink group-hover:text-brand transition-colors block">Restroom Cycles</span>
-            <span class="text-xs text-muted mt-0.5 block">10 Non-Hostel Areas (4× Daily) · Hostels (1× Daily)</span>
-          </div>
-          <span class="w-9 h-9 rounded-full bg-brand-soft text-brand flex items-center justify-center font-bold group-hover:bg-brand group-hover:text-white transition-all">›</span>
-        </a>
-        <a href="daily-routine.html" class="flex items-center justify-between p-4 sm:p-5 rounded-2xl bg-white border border-brand-border hover:border-brand hover:bg-brand-soft/60 shadow-card transition-all group">
-          <div>
-            <span class="text-base font-extrabold text-ink group-hover:text-brand transition-colors block">Daily Routine Timelines</span>
-            <span class="text-xs text-muted mt-0.5 block">Academic &amp; General (8) · Hostels — Boys &amp; Girls (4)</span>
-          </div>
-          <span class="w-9 h-9 rounded-full bg-brand-soft text-brand flex items-center justify-center font-bold group-hover:bg-brand group-hover:text-white transition-all">›</span>
-        </a>
-        <a href="weekly-schedule.html" class="flex items-center justify-between p-4 sm:p-5 rounded-2xl bg-white border border-brand-border hover:border-brand hover:bg-brand-soft/60 shadow-card transition-all group">
-          <div>
-            <span class="text-base font-extrabold text-ink group-hover:text-brand transition-colors block">Weekly Schedule</span>
-            <span class="text-xs text-muted mt-0.5 block">Mon–Sat (6-Day) · Hostels 7 Days/Week</span>
-          </div>
-          <span class="w-9 h-9 rounded-full bg-brand-soft text-brand flex items-center justify-center font-bold group-hover:bg-brand group-hover:text-white transition-all">›</span>
-        </a>
-        <a href="quarterly-schedule.html" class="flex items-center justify-between p-4 sm:p-5 rounded-2xl bg-white border border-brand-border hover:border-brand hover:bg-brand-soft/60 shadow-card transition-all group">
-          <div>
-            <span class="text-base font-extrabold text-ink group-hover:text-brand transition-colors block">Quarterly Schedule</span>
-            <span class="text-xs text-muted mt-0.5 block">Non-Permanent 90-Day Area Rotation</span>
-          </div>
-          <span class="w-9 h-9 rounded-full bg-brand-soft text-brand flex items-center justify-center font-bold group-hover:bg-brand group-hover:text-white transition-all">›</span>
-        </a>
+      <nav class="flex-1 overflow-y-auto p-3.5 space-y-1">
+        <p class="px-3 pt-1 pb-2 text-[11px] font-bold uppercase tracking-wider text-[#95848a]">Workspace</p>
+        <div id="drawerNavList" class="space-y-1"></div>
       </nav>
-    </div>
+      <div class="p-4 border-t border-brand-border bg-[#FAF9FA]/60">
+        <p class="text-[11px] font-medium text-[#75656b] leading-relaxed">
+          12 campus areas monitored<br />
+          Uniform shift: 7:30 AM – 5:00 PM
+        </p>
+      </div>
+    </aside>
   </div>
 
   <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-6 space-y-6">
@@ -372,32 +352,51 @@
 
     function closeAreaDetail() { document.getElementById('areaDetailCard').classList.add('hidden'); }
 
-    function toggleNavMenu(e) {
-      e.stopPropagation();
-      const dd = document.getElementById('navMenuDropdown');
-      const btn = document.getElementById('menuToggleBtn');
-      const isOpen = !dd.classList.toggle('hidden');
-      btn.setAttribute('aria-expanded', String(isOpen));
-      btn.className = isOpen
-        ? 'w-9 h-9 rounded-xl bg-brand-tint text-brand ring-2 ring-brand flex items-center justify-center shadow-md hover:scale-105 active:scale-95 transition-all duration-200'
-        : 'w-9 h-9 rounded-xl bg-brand text-white flex items-center justify-center shadow-sm hover:scale-105 active:scale-95 transition-all duration-200';
+    const DRAWER_ITEMS = [
+      { label: 'Overview', href: 'index.html', active: false },
+      { label: 'Campus Areas', href: 'campus-areas.html', active: true },
+      { label: 'Restroom Cycles', href: 'restroom-cycles.html', active: false },
+      { label: 'Daily Routine Timelines', href: 'daily-routine.html', active: false },
+      { label: 'Weekly Schedule', href: 'weekly-schedule.html', active: false },
+      { label: 'Quarterly Schedule', href: 'quarterly-schedule.html', active: false },
+    ];
+
+    function renderDrawerNav() {
+      const list = document.getElementById('drawerNavList');
+      if (!list) return;
+      list.innerHTML = DRAWER_ITEMS.map(item => `
+        <a href="${item.href}" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold transition ${item.active ? 'bg-brand-soft text-brand border border-brand-roseborder' : 'text-[#4f4247] hover:bg-[#FAF9FA] hover:text-ink border border-transparent'}">
+          <span>${item.label}</span>
+          ${item.active ? '<span class="w-2 h-2 rounded-full bg-brand"></span>' : ''}
+        </a>
+      `).join('');
     }
-    function closeNavMenu() {
-      const dd = document.getElementById('navMenuDropdown');
-      const btn = document.getElementById('menuToggleBtn');
-      if (dd && !dd.classList.contains('hidden')) {
-        dd.classList.add('hidden');
-        btn.setAttribute('aria-expanded', 'false');
-        btn.className = 'w-9 h-9 rounded-xl bg-brand text-white flex items-center justify-center shadow-sm hover:scale-105 active:scale-95 transition-all duration-200';
+
+    function toggleDrawer(open) {
+      const container = document.getElementById('navDrawerContainer');
+      const backdrop = document.getElementById('navDrawerBackdrop');
+      const panel = document.getElementById('navDrawerPanel');
+      const trigger = document.getElementById('openDrawerBtn');
+      if (!container || !backdrop || !panel || !trigger) return;
+      trigger.setAttribute('aria-expanded', String(open));
+      container.setAttribute('aria-hidden', String(!open));
+      if (open) {
+        container.classList.remove('pointer-events-none');
+        backdrop.classList.remove('opacity-0');
+        backdrop.classList.add('opacity-100');
+        panel.classList.remove('-translate-x-full');
+        panel.classList.add('translate-x-0');
+      } else {
+        backdrop.classList.remove('opacity-100');
+        backdrop.classList.add('opacity-0');
+        panel.classList.remove('translate-x-0');
+        panel.classList.add('-translate-x-full');
+        setTimeout(() => { if (panel.classList.contains('-translate-x-full')) container.classList.add('pointer-events-none'); }, 280);
       }
     }
-    document.addEventListener('click', e => {
-      const dd = document.getElementById('navMenuDropdown');
-      const btn = document.getElementById('menuToggleBtn');
-      if (dd && btn && !dd.contains(e.target) && !btn.contains(e.target)) closeNavMenu();
-    });
-    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeNavMenu(); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') toggleDrawer(false); });
 
+    renderDrawerNav();
     render();
   </script>
 </body>
